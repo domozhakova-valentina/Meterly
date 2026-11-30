@@ -2,7 +2,7 @@
 
 **Owner:** Valentina Domozhakova · **Version:** CP2 foundation · 2026-11-30 · **Status:** Foundation verified locally; full acceptance/NFR verification planned
 
-All full acceptance/NFR rows below remain **PLAN**. Component IDs refer to [architecture](../architecture/architecture.md), operation IDs to [OpenAPI](../../api/openapi.yaml), and ACs to `stories.md`. Planned AT IDs are retained from CP1. Partial foundation checks are recorded separately at the end; they do not establish complete story or NFR acceptance.
+All full acceptance/NFR rows below remain **PLAN**. Component IDs refer to [architecture](../architecture/architecture.md), operation IDs to [OpenAPI](../../api/openapi.yaml), and ACs to `stories.md`. Planned AT IDs are retained from CP1. Executed foundation and metering-slice checks are recorded separately at the end; they do not establish complete story or NFR acceptance.
 
 ## Functional requirements
 
@@ -82,3 +82,33 @@ raw demo keys or local runtimes staged. AI-assisted implementation is disclosed 
 final review. Changes use a feature branch, separate documentation/foundation commits and a draft
 [PR #1](https://github.com/domozhakova-valentina/Meterly/pull/1); the owner must review before
 merging. `main` and `cp1` are preserved.
+
+## Step-2 metering slice checks — 2026-11-30
+
+Application/test source commit: `86b094a75ae249e61399665f9e610b0b5b4f3eb3`.
+Same native Windows / CPython 3.12.12 / PostgreSQL 17.7 environment as step 1.
+New tests are in `tests/test_metering.py`; shared isolated-schema fixtures moved to `conftest.py`.
+
+| Related requirements | Executed check | Local result |
+|---|---|---|
+| US-002/003/004; AT-003/005/007 prerequisites | `test_event_retry_conflict_and_consistent_breakdown`: 201/200/409, UTC-equivalent timestamp, exact total, full ordered breakdown and empty historical period | PASS for these cases |
+| US-002/003; AC-007/008 | `test_month_boundary_replay_and_new_historical_event`, `test_new_event_cannot_cross_month_even_with_skew`, `test_skew_boundary`: accepted replay after month end, rejection of new historical/future-month events, exact 60-second boundary | PASS |
+| US-002/004; NFR-003 | `test_workspace_isolation_and_credentials`: overlapping IDs and same event ID independently scoped; foreign-only/unknown entities return 404; missing credentials return 401 | PASS for tested access cases |
+| US-004; NFR-005 | `test_invalid_reporting_month`: year limits, malformed and future months rejected | PASS |
+| US-003; AC-010; NFR-002 | `test_concurrent_same_id_is_counted_once`: barrier forces both transactions to observe an absent ID; identical pair yields 201/200, conflicting pair 201/409, exactly one contribution | PASS; full 100-pair NFR workload remains PLAN |
+| US-003; NFR-005 | `test_uncertain_commit_returns_503_then_retry_resolves`: simulated lost commit acknowledgment returns 503, same-ID retry returns 200 with one counted contribution | PASS |
+| US-002/003/004; NFR-006 | Existing `scripts/smoke_api.py`, default mode, against native Uvicorn on localhost:18000 and real seeded PostgreSQL | PASS: health/readiness, 401, initial usage, new/replay/conflict/invalid quantity, final reconciliation |
+
+Commands: `python -m pytest -q --junitxml=tmp/step2-junit.xml`, `ruff check .`,
+`ruff format --check .`, `mypy` using `.venv-app/Scripts` executables and a privately supplied
+`METERLY_TEST_DATABASE_URL`. Results: **50 tests passed, zero skipped**, Ruff clean (41 Python
+files), Mypy clean (27 source files). The existing Starlette/httpx deprecation warning remains.
+For smoke, `DATABASE_URL` selected the local migrated test DB, `METERLY_API_KEY` came from the
+ignored demo key file, and the command was `python scripts/smoke_api.py --base-url http://127.0.0.1:18000`.
+
+Review confirmed commit-before-201, separate SELECT after INSERT ON CONFLICT, canonical replay
+before month checks, scoped entity lookups and one row-selection snapshot for total/detail.
+Runtime Swagger now advertises exactly four implemented operations. No contract or schema
+migration was needed. Quota enforcement and public registry/quota routes remain CP3.
+Docker image/container verification, full acceptance matrix, coverage baseline, CI and CD plan
+remain steps 3–5; these local results do not claim completion of the CP2 checkpoint.

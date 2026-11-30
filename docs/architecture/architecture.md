@@ -2,7 +2,7 @@
 
 **Owner:** Valentina Domozhakova<br>
 **Version:** CP2 design v2 · 2026-11-23<br>
-**Status:** Target design specified; step-1 foundation implemented, full CP2 slice and acceptance pending.
+**Status:** Target design specified; steps 1–2 foundation and metering slice implemented; full CP2 acceptance pending.
 
 ## 1. Overview
 

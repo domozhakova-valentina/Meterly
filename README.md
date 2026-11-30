@@ -44,7 +44,7 @@ Detailed functional requirements, acceptance criteria, and scope boundaries are 
 | Checkpoint | Git Tag | Commit SHA | Status |
 |---|---|---|---|
 | CP1 — Problem and Requirements | `cp1` | 28dd973533e10420ae1407c3bf4f5642084d42e4 | Completed |
-| CP2 — Architecture and Skeleton | TBD | TBD | In progress: steps 0–1; acceptance pending |
+| CP2 — Architecture and Skeleton | TBD | TBD | In progress: steps 0–2; acceptance pending |
 | CP3 — MVP and Quality | TBD | TBD | Planned |
 | CP4 — Release Candidate | TBD | TBD | Planned |
 
@@ -58,7 +58,7 @@ Detailed functional requirements, acceptance criteria, and scope boundaries are 
 
 **Status:** Completed
 
-## Run the step-1 foundation
+## Run the CP2 service
 
 Prerequisites: Docker Engine/Desktop with Compose v2 (service completion conditions and bind
 `create_host_path` support), and Python 3.12 for local credential preparation. The images are
@@ -88,7 +88,7 @@ Invoke-RestMethod http://127.0.0.1:8000/ready
 ```
 
 Expected bodies are `{"status":"ok"}` and `{"status":"ready"}`. Swagger is at `/docs` and shows
-only these two implemented operations. Seed creates two workspaces, each with `c1/requests`
+all four implemented operations: health, readiness, recordEvent and getUsage. Seed creates two workspaces, each with `c1/requests`
 (unit `request`), plus `a_only/a_jobs` or `b_only/b_jobs` for isolation checks. Running it again
 preserves keys and data. Different credentials for an existing demo workspace are rejected;
 seed does not rotate credentials or create events/quotas. The API runs as a non-root container
@@ -153,8 +153,19 @@ backend foundation, strict request validation, authentication dependency, struct
 models/migration, repeatable provisioning and Compose configuration. It does not complete a
 business story or the full CP2 checkpoint.
 
-`POST /v1/events` and `GET /v1/usage` are step 2. The existing `scripts/smoke_api.py` requires that
-slice and is not yet expected to pass. Public registry/quota endpoints remain CP3. Steps 3–5 still
+Step 2 implements `POST /v1/events` (201 new / 200 replay / 409 conflict) and `GET /v1/usage`
+with an exact integer total and complete, ordered monthly breakdown. Both are workspace-scoped.
+Accepted IDs can be replayed after month end; new events use the current UTC month and a
+60-second maximum future skew without crossing a month boundary. Success follows commit.
+
+After provisioning, select A's key using the command above and run:
+
+```powershell
+python scripts/smoke_api.py
+```
+
+The default collection has passed against native Uvicorn and PostgreSQL. `--full` requires CP3
+quota endpoints. Public registry/quota endpoints remain CP3. Steps 3–5 still
 include full acceptance/concurrency tests, strategy/coverage baseline, GitHub Actions, CD plan,
 clean-checkout container evidence and submission. Supervisor confirmations, a green CI run and
 the immutable `cp2` tag are not claimed.
