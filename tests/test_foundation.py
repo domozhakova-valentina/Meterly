@@ -23,12 +23,13 @@ def test_health_is_public_and_runtime_contract_has_only_implemented_routes(
     assert response.json() == {"status": "ok"}
     UUID(response.headers["X-Request-ID"])
     schema = client.get("/openapi.json").json()
-    assert set(schema["paths"]) == {"/health", "/ready"}
+    assert set(schema["paths"]) == {"/health", "/ready", "/v1/events", "/v1/usage"}
     contract = yaml.safe_load(Path("api/openapi.yaml").read_text(encoding="utf-8"))
     for path in schema["paths"]:
+        method = "post" if path == "/v1/events" else "get"
         assert (
-            schema["paths"][path]["get"]["operationId"]
-            == contract["paths"][path]["get"]["operationId"]
+            schema["paths"][path][method]["operationId"]
+            == contract["paths"][path][method]["operationId"]
         )
 
 

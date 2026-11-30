@@ -8,6 +8,7 @@ from sqlalchemy.exc import DisconnectionError, InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as DatabaseTimeoutError
 from starlette.exceptions import HTTPException
 
+from meterly.api.metering import router as metering_router
 from meterly.api.operations import router
 from meterly.config import Settings
 from meterly.db import Database
@@ -62,4 +63,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     app.include_router(router)
+    app.include_router(metering_router)
     return app

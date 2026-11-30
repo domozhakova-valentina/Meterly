@@ -48,3 +48,39 @@ class Health(StrictModel):
 
 class Ready(StrictModel):
     status: Literal["ready"] = "ready"
+
+
+class EventResult(StrictModel):
+    event_id: Identifier
+    status: Literal["accepted", "already_accepted"]
+    quantity: Annotated[int, Field(ge=1, le=1_000_000_000)]
+
+
+class EventAccepted(EventResult):
+    status: Literal["accepted"]
+
+
+class EventReplay(EventResult):
+    status: Literal["already_accepted"]
+
+
+class UsageQuery(StrictModel):
+    customer_id: Identifier
+    meter_code: Identifier
+    month: Annotated[str, Field(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")]
+
+
+class Contribution(StrictModel):
+    event_id: Identifier
+    quantity: Annotated[int, Field(ge=1, le=1_000_000_000)]
+    timestamp: datetime
+
+
+class Usage(StrictModel):
+    customer_id: Identifier
+    meter_code: Identifier
+    month: str
+    period_start: datetime
+    period_end: datetime
+    used: Annotated[int, Field(ge=0)]
+    events: list[Contribution]

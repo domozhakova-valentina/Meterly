@@ -1,6 +1,4 @@
-import os
 import secrets
-from collections.abc import Iterator
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -8,10 +6,8 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from pydantic import SecretStr
-from sqlalchemy import create_engine, delete, func, inspect, select, text, update
+from sqlalchemy import delete, func, inspect, select, text, update
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 
 from meterly.api.dependencies import WorkspaceDependency
@@ -24,43 +20,6 @@ from meterly.seed import DEMO_WORKSPACES, provision_demo
 from meterly.services.readiness import check_readiness
 
 pytestmark = pytest.mark.postgres
-
-
-@pytest.fixture
-def pg_environment(monkeypatch: pytest.MonkeyPatch) -> Iterator[Settings]:
-    raw_url = os.environ.get("METERLY_TEST_DATABASE_URL")
-    if not raw_url:
-        pytest.skip("Set METERLY_TEST_DATABASE_URL to run real PostgreSQL foundation checks")
-    schema = f"meterly_test_{uuid4().hex}"
-    base_url = make_url(raw_url)
-    engine = create_engine(base_url, hide_parameters=True)
-    with engine.begin() as connection:
-        connection.exec_driver_sql(f'CREATE SCHEMA "{schema}"')
-    url = base_url.update_query_dict({"options": f"-csearch_path={schema}"})
-    connection_url = url.render_as_string(hide_password=False)
-    monkeypatch.setenv("DATABASE_URL", connection_url)
-    try:
-        yield Settings(database_url=SecretStr(connection_url), _env_file=None)
-    finally:
-        # Only the unique schema created by this fixture is removed, never public/user tables.
-        with engine.begin() as connection:
-            connection.exec_driver_sql(f'DROP SCHEMA "{schema}" CASCADE')
-        engine.dispose()
-
-
-@pytest.fixture
-def migrated_database(pg_environment: Settings) -> Iterator[Database]:
-    command.upgrade(Config(str(pg_environment.alembic_config)), "head")
-    database = Database(pg_environment)
-    try:
-        yield database
-    finally:
-        database.close()
-
-
-@pytest.fixture
-def demo_keys() -> dict[str, str]:
-    return {label: secrets.token_urlsafe(32) for label in DEMO_WORKSPACES}
 
 
 def test_migrations_readiness_and_model_alignment(pg_environment: Settings) -> None:
