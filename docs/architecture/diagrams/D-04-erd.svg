@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="790" viewBox="0 0 1120 790" role="img">
+  <title>D-04 · Data model</title>
+  <rect width="1120" height="790" fill="#FFFFFF" />
+  <text x="32" y="39.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" text-anchor="start" dominant-baseline="central">D-04 · Data model</text>
+  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP2 design v2  /  30 Nov 2026</text>
+  <polyline points="32,88 1088,88" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polyline points="32,724 1088,724" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="32" y="740.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">PK: primary key  •  FK: foreign key  •  UQ: unique  •  1 → N: one-to-many</text>
+  <text x="32" y="765.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">ADR-002  •  NFR-001, NFR-002, NFR-003, NFR-004</text>
+  <rect x="385" y="109" width="350" height="119" rx="10" fill="#FFFFFF" stroke="#9AAEBF" stroke-width="1.5" />
+  <rect x="386" y="110" width="348" height="35" rx="7" fill="#E8F0FA" stroke="#E8F0FA" stroke-width="1.5" />
+  <text x="397" y="127.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" text-anchor="start" dominant-baseline="central">workspaces</text>
+  <text x="397" y="161.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">PK  id · UUID</text>
+  <text x="397" y="185.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">       name · TEXT</text>
+  <text x="397" y="209.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">UQ  api_key_hash · CHAR(64)</text>
+  <rect x="70" y="283" width="415" height="95" rx="10" fill="#FFFFFF" stroke="#9AAEBF" stroke-width="1.5" />
+  <rect x="71" y="284" width="413" height="35" rx="7" fill="#E8F0FA" stroke="#E8F0FA" stroke-width="1.5" />
+  <text x="82" y="301.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" text-anchor="start" dominant-baseline="central">customers</text>
+  <text x="82" y="335.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">PK / FK  workspace_id · UUID</text>
+  <text x="82" y="359.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">PK          customer_id · VARCHAR(128)</text>
+  <rect x="635" y="283" width="415" height="119" rx="10" fill="#FFFFFF" stroke="#9AAEBF" stroke-width="1.5" />
+  <rect x="636" y="284" width="413" height="35" rx="7" fill="#E8F0FA" stroke="#E8F0FA" stroke-width="1.5" />
+  <text x="647" y="301.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" text-anchor="start" dominant-baseline="central">meters</text>
+  <text x="647" y="335.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">PK / FK  workspace_id · UUID</text>
+  <text x="647" y="359.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">PK          meter_code · VARCHAR(128)</text>
+  <text x="647" y="383.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">               unit · VARCHAR(64)</text>
+  <polyline points="465,228 465,250 275,250 275,283" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="275,283 270.84398742012667,275.01704569498645 279.15601257987333,275.01704569498645" fill="#52677D" />
+  <text x="318.5" y="255.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">1 → N</text>
+  <polyline points="655,228 655,250 845,250 845,283" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="845,283 840.8439874201266,275.01704569498645 849.1560125798734,275.01704569498645" fill="#52677D" />
+  <text x="887.5" y="255.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">1 → N</text>
+  <rect x="55" y="489" width="480" height="191" rx="10" fill="#FFFFFF" stroke="#9AAEBF" stroke-width="1.5" />
+  <rect x="56" y="490" width="478" height="35" rx="7" fill="#E8F0FA" stroke="#E8F0FA" stroke-width="1.5" />
+  <text x="67" y="507.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" text-anchor="start" dominant-baseline="central">usage_events</text>
+  <text x="67" y="541.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">PK  workspace_id · UUID</text>
+  <text x="67" y="565.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">PK  event_id · VARCHAR(128)</text>
+  <text x="67" y="589.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">FK* customer_id, meter_code · VARCHAR(128)</text>
+  <text x="67" y="613.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">       quantity · BIGINT (1…1,000,000,000)</text>
+  <text x="67" y="637.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">       occurred_at, accepted_at · TIMESTAMPTZ</text>
+  <text x="67" y="661.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">       Immutable accepted event</text>
+  <rect x="585" y="489" width="480" height="167" rx="10" fill="#FFFFFF" stroke="#9AAEBF" stroke-width="1.5" />
+  <rect x="586" y="490" width="478" height="35" rx="7" fill="#E8F0FA" stroke="#E8F0FA" stroke-width="1.5" />
+  <text x="597" y="507.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" text-anchor="start" dominant-baseline="central">quotas</text>
+  <text x="597" y="541.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">PK  workspace_id · UUID</text>
+  <text x="597" y="565.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">PK / FK* customer_id, meter_code · VARCHAR(128)</text>
+  <text x="597" y="589.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">       limit_value · BIGINT (0…9,007,199,254,740,991)</text>
+  <text x="597" y="613.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">       updated_at · TIMESTAMPTZ</text>
+  <text x="597" y="637.0" fill="#22384D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">       One active limit per customer / meter</text>
+  <polyline points="180,378 180,489" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="180,489 175.84398742012667,481.01704569498645 184.15601257987333,481.01704569498645" fill="#52677D" />
+  <text x="131.5" y="417.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">1 → N</text>
+  <polyline points="850,402 850,489" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="850,489 845.8439874201266,481.01704569498645 854.1560125798734,481.01704569498645" fill="#52677D" />
+  <text x="896.5" y="440.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">1 → N</text>
+  <polyline points="375,378 375,435 690,435 690,489" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="690,489 685.8439874201266,481.01704569498645 694.1560125798734,481.01704569498645" fill="#52677D" />
+  <polyline points="735,402 735,459 430,459 430,489" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="430,489 425.84398742012667,481.01704569498645 434.15601257987333,481.01704569498645" fill="#52677D" />
+  <text x="55" y="702.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" dominant-baseline="central">* Composite FKs include workspace_id; cross-workspace relationships are rejected.</text>
+</svg>

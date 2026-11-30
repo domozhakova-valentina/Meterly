@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="730" viewBox="0 0 1120 730" role="img">
+  <title>D-02 · Containers and modules</title>
+  <rect width="1120" height="730" fill="#FFFFFF" />
+  <text x="32" y="39.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" text-anchor="start" dominant-baseline="central">D-02 · Containers and modules</text>
+  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP2 design v2  /  30 Nov 2026</text>
+  <polyline points="32,88 1088,88" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polyline points="32,664 1088,664" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="32" y="680.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Gray: external / storage  •  Blue: API  •  Green: business module  •  Dashed: boundary</text>
+  <text x="32" y="705.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">ADR-001–003  •  NFR-001–005, NFR-007, NFR-009</text>
+  <rect x="360" y="108" width="400" height="63" rx="10" fill="#F1F5F8" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="560.0" y="129.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">SaaS operator / application</text>
+  <text x="560.0" y="155.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">REST client</text>
+  <rect x="60" y="205" width="1000" height="435" rx="10" fill="#FFFFFF" stroke="#9AAEBF" stroke-width="1.5" stroke-dasharray="7 5" />
+  <text x="76" y="219.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="central">Meterly · trusted service boundary</text>
+  <rect x="84" y="232" width="952" height="272" rx="10" fill="#F8FAFC" stroke="#9AAEBF" stroke-width="1.5" stroke-dasharray="7 5" />
+  <rect x="110" y="245" width="900" height="64" rx="10" fill="#203B57" stroke="#203B57" stroke-width="1.5" />
+  <text x="560.0" y="266.5" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">C-01 · API and authentication</text>
+  <text x="560.0" y="292.5" fill="#DAE7F5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">FastAPI / Pydantic · NFR-001, 003, 005, 007</text>
+  <polyline points="253,309 253,341" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="253,341 248.84398742012667,333.01704569498645 257.15601257987333,333.01704569498645" fill="#52677D" />
+  <rect x="110" y="341" width="286" height="83" rx="10" fill="#E6F3EE" stroke="#A4C7B7" stroke-width="1.5" />
+  <text x="253.0" y="362.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">C-02 · Registry</text>
+  <text x="253.0" y="398.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Customers and meters</text>
+  <polyline points="253,424 253,451" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="253,451 248.84398742012667,443.01704569498645 257.15601257987333,443.01704569498645" fill="#52677D" />
+  <polyline points="560,309 560,341" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="560,341 555.8439874201266,333.01704569498645 564.1560125798734,333.01704569498645" fill="#52677D" />
+  <rect x="417" y="341" width="286" height="83" rx="10" fill="#E6F3EE" stroke="#A4C7B7" stroke-width="1.5" />
+  <text x="560.0" y="362.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">C-03 · Metering</text>
+  <text x="560.0" y="388.9" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Ingest, retry, aggregate</text>
+  <text x="560.0" y="407.09999999999997" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">NFR-002</text>
+  <polyline points="560,424 560,451" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="560,451 555.8439874201266,443.01704569498645 564.1560125798734,443.01704569498645" fill="#52677D" />
+  <polyline points="867,309 867,341" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="867,341 862.8439874201266,333.01704569498645 871.1560125798734,333.01704569498645" fill="#52677D" />
+  <rect x="724" y="341" width="286" height="83" rx="10" fill="#E6F3EE" stroke="#A4C7B7" stroke-width="1.5" />
+  <text x="867.0" y="362.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">C-04 · Quotas</text>
+  <text x="867.0" y="398.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Limits and status</text>
+  <polyline points="867,424 867,451" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="867,451 862.8439874201266,443.01704569498645 871.1560125798734,443.01704569498645" fill="#52677D" />
+  <rect x="110" y="451" width="900" height="49" rx="10" fill="#E8F0FA" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="560.0" y="472.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">C-05 · Persistence / SQLAlchemy</text>
+  <polyline points="560,500 560,554" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="560,554 555.8439874201266,546.0170456949865 564.1560125798734,546.0170456949865" fill="#52677D" />
+  <text x="664.0" y="526.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">SQL / TCP 5432</text>
+  <rect x="360" y="554" width="400" height="65" rx="10" fill="#F1F5F8" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="560.0" y="575.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">C-06 · PostgreSQL</text>
+  <text x="560.0" y="602.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Event ledger · NFR-002, 003, 004, 009</text>
+  <polyline points="560,171 560,245" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="560,245 555.8439874201266,237.01704569498645 564.1560125798734,237.01704569498645" fill="#52677D" />
+  <text x="682.5" y="184.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">HTTP / JSON + API key</text>
+</svg>

@@ -1,7 +1,7 @@
 # Meterly — MVP User Stories
 
 **Owner:** Valentina Domozhakova  
-**Version:** CP1 (`cp1`)  
+**Version:** CP2 alignment · 2026-11-30 (CP1 snapshot preserved at `cp1`)
 **Status:** MVP stories and acceptance criteria specified; implementation planned
 
 ## Shared terminology and Definition of Done
@@ -13,7 +13,7 @@
 - **Reporting period:** a UTC calendar month: `[first day 00:00 UTC, first day of next month 00:00 UTC)`.
 - **Access:** the API uses workspace-scoped credentials. "Operator" and "integrating application" describe user activities, not separate permission roles in the MVP.
 
-All six stories are **Must-have / MVP**, owned and implemented by **Valentina Domozhakova**. A story is **Done** when its acceptance criteria pass, relevant negative/security cases are covered, and the implementation, tests and API documentation are linked to the corresponding requirements. API paths, components and final test file names will be assigned in CP2. The AT IDs below refer to **planned**, not executed, acceptance tests.
+All six stories are **Must-have / MVP**, owned and implemented by **Valentina Domozhakova**. A story is **Done** when its acceptance criteria pass, relevant negative/security cases are covered, and the implementation, tests and API documentation are linked to the corresponding requirements. Components, operation IDs and planned tests are mapped in [traceability.md](traceability.md). The AT IDs below refer to **planned**, not executed, acceptance tests. CP2 uses seeded customers/meters; public registration and quota APIs remain CP3. Foundation checks alone do not complete a story.
 
 ## US-001 — Set up the metering context
 
@@ -33,7 +33,7 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 
 - **AC-001:** Given valid credentials for workspace A, when the operator creates customer `c1` and meter `requests`, then both are retrievable in A with the submitted identifiers and meter unit.
 - **AC-002:** Given meter `requests` already exists in A, when it is created again in A, then the API returns a documented conflict and creates no duplicate record.
-- **AC-003:** Given credentials for workspace B, when B requests or attempts to modify a customer belonging to A, then access is rejected without exposing or changing A's data.
+- **AC-003:** Given credentials for workspace B and a customer ID existing only in A, when B requests or attempts to modify that customer, then a 404 is returned without exposing or changing A's data. Overlapping local IDs resolve to B's own record.
 
 **Test data:** Workspaces A/B; customer `c1`; meter `requests`; repeated meter code.  
 **Backlog / evidence plan:** B-001, B-002; AT-001/AT-002; API contract and test links added in CP2–CP3.
@@ -56,8 +56,8 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 
 - **AC-004:** Given customer `c1`, meter `requests`, and zero usage for the current UTC month, when event `e1` with `quantity=3` is submitted, then the event is accepted and the monthly total becomes `3`.
 - **AC-005:** Given an event with `quantity=0` or `-1`, when it is submitted, then a validation error is returned and the total does not change.
-- **AC-006:** Given credentials for workspace B and an entity owned by A, when B submits usage for that entity, then the request is rejected and no event is recorded in either workspace.
-- **AC-007:** Given a timestamp in the previous UTC month, when an event is submitted, then it is rejected and the current-month total is unchanged. The tolerance for a slightly future-dated timestamp will be fixed in CP2.
+- **AC-006:** Given credentials for workspace B and an entity ID existing only in A, when B submits usage for that entity, then a 404 is returned and no event is recorded in either workspace. An overlapping local ID refers to B's entity.
+- **AC-007:** Given a new event ID, when its normalized timestamp is outside the current UTC month or more than 60 seconds ahead of captured server time, then it is rejected and usage is unchanged. The allowance cannot cross a month boundary. An identical already accepted ID remains replayable after month end; the design skew value awaits supervisor confirmation.
 
 **Test data:** `e1`, quantities 3/0/-1, foreign customer/meter, previous-month timestamp.  
 **Backlog / evidence plan:** B-003, B-004; AT-003/AT-004; API contract and test links added in CP2–CP3.
@@ -103,7 +103,7 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 
 - **AC-011:** Given events with quantities `3` and `2` plus a retry of the first event, when usage is queried, then `used=5` and the breakdown lists exactly two unique accepted contributions.
 - **AC-012:** Given usage recorded for multiple customers, meters or UTC months, when one customer/meter/month is queried, then only matching events contribute; a period with no matching events returns `used=0`.
-- **AC-013:** Given credentials for a foreign workspace, when its caller requests another workspace's usage or breakdown, then no usage data is disclosed.
+- **AC-013:** Given credentials for B, when its caller queries an ID existing only in A, then a 404 discloses no A data. Overlapping customer/meter IDs return only B's usage and breakdown.
 
 **Test data:** Two unique events, one retry, second customer/meter, and controlled month-boundary fixture.  
 **Backlog / evidence plan:** B-006; AT-007/AT-008; API contract and tests added in CP2–CP3.

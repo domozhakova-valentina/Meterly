@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="730" viewBox="0 0 1120 730" role="img">
+  <title>D-03 · Test deployment</title>
+  <rect width="1120" height="730" fill="#FFFFFF" />
+  <text x="32" y="39.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" text-anchor="start" dominant-baseline="central">D-03 · Test deployment</text>
+  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP2 design v2  /  30 Nov 2026</text>
+  <polyline points="32,88 1088,88" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polyline points="32,664 1088,664" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="32" y="680.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Dashed: host / private network  •  Blue: container  •  Gray: configuration / storage</text>
+  <text x="32" y="705.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">ADR-001–003  •  NFR-003, NFR-004, NFR-006, NFR-007, NFR-009</text>
+  <rect x="400" y="105" width="320" height="65" rx="10" fill="#F1F5F8" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="560.0" y="126.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">Reviewer / smoke script</text>
+  <text x="560.0" y="153.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Local HTTP client</text>
+  <rect x="45" y="200" width="1030" height="440" rx="10" fill="#FFFFFF" stroke="#9AAEBF" stroke-width="1.5" stroke-dasharray="7 5" />
+  <text x="60" y="215.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" text-anchor="start" dominant-baseline="central">Docker host · combined API + DB: 2 vCPU / 4 GiB (NFR-009)</text>
+  <rect x="330" y="245" width="700" height="230" rx="10" fill="#F8FAFC" stroke="#9AAEBF" stroke-width="1.5" stroke-dasharray="7 5" />
+  <text x="345" y="261.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="600" text-anchor="start" dominant-baseline="central">Private Compose network</text>
+  <rect x="353" y="303" width="298" height="125" rx="10" fill="#E8F0FA" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="502.0" y="324.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">api · Meterly image</text>
+  <text x="502.0" y="362.8" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">127.0.0.1:8000 → 8000</text>
+  <text x="502.0" y="381.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">/health · /ready</text>
+  <text x="502.0" y="399.2" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Migrations before readiness</text>
+  <rect x="724" y="303" width="280" height="125" rx="10" fill="#E8F0FA" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="864.0" y="324.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">db · PostgreSQL image</text>
+  <text x="864.0" y="362.8" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Internal TCP 5432 only</text>
+  <text x="864.0" y="381.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">pg_isready</text>
+  <text x="864.0" y="399.2" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Pinned image</text>
+  <polyline points="560,170 560,303" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="560,303 555.8439874201266,295.01704569498645 564.1560125798734,295.01704569498645" fill="#52677D" />
+  <text x="690.0" y="185.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">HTTP :8000</text>
+  <polyline points="651,367 724,367" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="724,367 716.0170456949865,371.15601257987333 716.0170456949865,362.84398742012667" fill="#52677D" />
+  <text x="687.0" y="350.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">SQL</text>
+  <rect x="70" y="300" width="230" height="115" rx="10" fill="#F1F5F8" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="185.0" y="321.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">Runtime configuration</text>
+  <text x="185.0" y="354.8" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Ignored .env / CI secrets</text>
+  <text x="185.0" y="373.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">DATABASE_URL, demo key</text>
+  <text x="185.0" y="391.2" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">No secret values</text>
+  <polyline points="300,342 353,342" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="353,342 345.01704569498645,346.15601257987333 345.01704569498645,337.84398742012667" fill="#52677D" />
+  <polyline points="185,415 185,453 865,453 865,428" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="865,428 869.1560125798734,435.98295430501355 860.8439874201266,435.98295430501355" fill="#52677D" />
+  <text x="455.0" y="440.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">DB credentials</text>
+  <rect x="724" y="525" width="280" height="72" rx="10" fill="#F1F5F8" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="864.0" y="546.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">pgdata · named volume</text>
+  <text x="864.0" y="576.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Persistent database files</text>
+  <polyline points="865,428 865,525" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="865,525 860.8439874201266,517.0170456949865 869.1560125798734,517.0170456949865" fill="#52677D" />
+  <text x="935.0" y="495.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Read / write</text>
+  <rect x="350" y="525" width="300" height="72" rx="10" fill="#F1F5F8" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="500.0" y="546.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">Logical backup</text>
+  <text x="500.0" y="576.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Daily target · outside DB volume</text>
+  <polyline points="800,428 800,495 500,495 500,525" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="500,525 495.84398742012667,517.0170456949865 504.15601257987333,517.0170456949865" fill="#52677D" />
+  <text x="625.0" y="482.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">pg_dump / restore</text>
+</svg>

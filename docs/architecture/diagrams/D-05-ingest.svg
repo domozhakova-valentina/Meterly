@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="918" viewBox="0 0 1180 918" role="img">
+  <title>D-05 · Event ingestion and safe retry</title>
+  <rect width="1180" height="918" fill="#FFFFFF" />
+  <text x="32" y="39.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" text-anchor="start" dominant-baseline="central">D-05 · Event ingestion and safe retry</text>
+  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP2 design v2  /  30 Nov 2026</text>
+  <polyline points="32,88 1148,88" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polyline points="32,852 1148,852" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="32" y="868.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Solid: call  •  Dashed: return  •  Shaded band: scenario / invariant</text>
+  <text x="32" y="893.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">ADR-002, ADR-003  •  NFR-002, NFR-005, NFR-007, NFR-004</text>
+  <rect x="40" y="110" width="230" height="43" rx="10" fill="#E8F0FA" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="155.0" y="131.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" text-anchor="middle" dominant-baseline="central">SaaS application</text>
+  <polyline points="155,153 155,838" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <rect x="325" y="110" width="230" height="43" rx="10" fill="#E8F0FA" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="440.0" y="131.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" text-anchor="middle" dominant-baseline="central">C-01 · API / Auth</text>
+  <polyline points="440,153 440,838" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <rect x="625" y="110" width="230" height="43" rx="10" fill="#E8F0FA" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="740.0" y="131.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" text-anchor="middle" dominant-baseline="central">C-03 · Metering</text>
+  <polyline points="740,153 740,838" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <rect x="910" y="110" width="230" height="43" rx="10" fill="#E8F0FA" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="1025.0" y="131.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" text-anchor="middle" dominant-baseline="central">C-06 · PostgreSQL</text>
+  <polyline points="1025,153 1025,838" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <polyline points="155,194 440,194" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="440,194 432.01704569498645,198.15601257987333 432.01704569498645,189.84398742012667" fill="#203B57" />
+  <text x="297.5" y="180.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">POST /v1/events (e1, quantity=5)</text>
+  <polyline points="440,237 740,237" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="740,237 732.0170456949865,241.15601257987333 732.0170456949865,232.84398742012667" fill="#203B57" />
+  <text x="590.0" y="223.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Authenticate key; validate request</text>
+  <polyline points="740,280 1025,280" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="1025,280 1017.0170456949865,284.15601257987333 1017.0170456949865,275.84398742012667" fill="#203B57" />
+  <text x="882.5" y="266.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Check existing ID, customer and meter</text>
+  <polyline points="1025,323 740,323" stroke="#246958" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <polygon points="740,323 747.9829543050135,318.84398742012667 747.9829543050135,327.15601257987333" fill="#246958" />
+  <text x="882.5" y="309.0" fill="#246958" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">No existing event; entities found</text>
+  <polyline points="740,345 805,345 805,368 740,368" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="740,368 747.9829543050135,363.84398742012667 747.9829543050135,372.15601257987333" fill="#203B57" />
+  <text x="810" y="354.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Validate event month and time skew</text>
+  <polyline points="740,409 1025,409" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="1025,409 1017.0170456949865,413.15601257987333 1017.0170456949865,404.84398742012667" fill="#203B57" />
+  <text x="882.5" y="395.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">INSERT ON CONFLICT DO NOTHING</text>
+  <polyline points="1025,452 740,452" stroke="#246958" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <polygon points="740,452 747.9829543050135,447.84398742012667 747.9829543050135,456.15601257987333" fill="#246958" />
+  <text x="882.5" y="438.0" fill="#246958" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Inserted; COMMIT succeeds</text>
+  <polyline points="740,495 440,495" stroke="#246958" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <polygon points="440,495 447.98295430501355,490.84398742012667 447.98295430501355,499.15601257987333" fill="#246958" />
+  <text x="590.0" y="481.0" fill="#246958" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Accepted (durable event)</text>
+  <polyline points="440,538 155,538" stroke="#246958" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <polygon points="155,538 162.98295430501355,533.8439874201266 162.98295430501355,542.1560125798734" fill="#246958" />
+  <text x="297.5" y="524.0" fill="#246958" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">201 Created; status=accepted</text>
+  <rect x="40" y="552" width="1100" height="34" rx="5" fill="#F1F5F8" stroke="#F1F5F8" stroke-width="1.5" />
+  <text x="590.0" y="569.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">Network retry with identical canonical payload</text>
+  <polyline points="155,624 440,624" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="440,624 432.01704569498645,628.1560125798734 432.01704569498645,619.8439874201266" fill="#203B57" />
+  <text x="297.5" y="610.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">POST /v1/events (same e1, quantity=5)</text>
+  <polyline points="440,667 740,667" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="740,667 732.0170456949865,671.1560125798734 732.0170456949865,662.8439874201266" fill="#203B57" />
+  <text x="590.0" y="653.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Authenticate; validate request</text>
+  <polyline points="740,710 1025,710" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="1025,710 1017.0170456949865,714.1560125798734 1017.0170456949865,705.8439874201266" fill="#203B57" />
+  <text x="882.5" y="696.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">SELECT scoped event by ID</text>
+  <polyline points="1025,753 740,753" stroke="#246958" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <polygon points="740,753 747.9829543050135,748.8439874201266 747.9829543050135,757.1560125798734" fill="#246958" />
+  <text x="882.5" y="739.0" fill="#246958" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Existing canonical event matches</text>
+  <polyline points="740,796 440,796" stroke="#246958" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <polygon points="440,796 447.98295430501355,791.8439874201266 447.98295430501355,800.1560125798734" fill="#246958" />
+  <text x="590.0" y="782.0" fill="#246958" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Already accepted; no write</text>
+  <polyline points="440,839 155,839" stroke="#246958" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+  <polygon points="155,839 162.98295430501355,834.8439874201266 162.98295430501355,843.1560125798734" fill="#246958" />
+  <text x="297.5" y="825.0" fill="#246958" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">200 OK; status=already_accepted</text>
+</svg>

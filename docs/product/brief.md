@@ -115,7 +115,7 @@ The metrics below define what the product must demonstrate. They are success tar
 - **R-02 — Idempotency:** `event_id` is unique per workspace. Identical retries have no additional effect; the same ID with a different payload causes a conflict.
 - **R-03 — Quantity:** each event contributes a positive integer amount to one customer and one meter.
 - **R-04 — Period:** usage is aggregated into UTC calendar months, with inclusive start and exclusive end.
-- **R-05 — Event time:** the MVP accepts events from the current UTC month only. Historical corrections are excluded; the precise future-clock-skew allowance will be fixed in CP2.
+- **R-05 — Event time:** new events must be in the server's current UTC month and no more than 60 seconds ahead of captured server time; this allowance never crosses the UTC month boundary. An identical accepted event may be replayed after month end. Historical corrections are excluded. The 60-second design value is pending supervisor confirmation (see architecture, section 8).
 - **R-06 — Meter:** a meter has one usage unit, which cannot change after events are recorded.
 - **R-07 — Quota:** one active integer monthly limit per workspace/customer/meter; updates take effect immediately. `remaining = max(0, limit - used)`; `reached = (used >= limit)`. A missing quota returns `not_configured`, and a zero limit permits no usage. Quota status is an advisory snapshot, not an atomic reservation.
 - **R-08 — Billing boundary:** Meterly records consumption; it does not determine invoice amounts or collect payments.
