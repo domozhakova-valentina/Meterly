@@ -144,6 +144,9 @@ migrations itself. `uv run meterly-seed` provisions the selected DB using the lo
 
 ## Current status and remaining CP2 work
 
+Review: [draft PR #1](https://github.com/domozhakova-valentina/Meterly/pull/1), branch
+`feat/cp2-foundation`. Owner review is pending; `main` and the `cp1` tag are unchanged.
+
 CP1 is preserved at its original tag and SHA. Step 0 reconciles the supplied design with current
 requirements and records pending supervisor decisions in architecture section 8. Step 1 adds the
 backend foundation, strict request validation, authentication dependency, structured errors/logs,

@@ -80,4 +80,5 @@ Implementation self-review: target/implemented routes separated; schema and mode
 Alembic against PostgreSQL; transactions, composite keys and credential handling reviewed; no
 raw demo keys or local runtimes staged. AI-assisted implementation is disclosed for the owner's
 final review. Changes use a feature branch, separate documentation/foundation commits and a draft
-PR; the owner must review before merging. `main` and `cp1` are preserved.
+[PR #1](https://github.com/domozhakova-valentina/Meterly/pull/1); the owner must review before
+merging. `main` and `cp1` are preserved.

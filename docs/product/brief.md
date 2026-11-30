@@ -1,8 +1,8 @@
 # Meterly — Product Brief
 
 **Owner:** Valentina Domozhakova  
-**Version:** CP1 (`cp1`)  
-**Status:** CP1 documentation completed
+**Version:** CP2 alignment · 2026-11-30 (CP1 snapshot preserved at `cp1`)<br>
+**Status:** CP1 baseline preserved; CP2 rule clarification pending supervisor confirmation
 
 ## 1. Product overview
 
