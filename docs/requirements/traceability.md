@@ -1,8 +1,8 @@
 # Meterly — Traceability Matrix
 
-**Owner:** Valentina Domozhakova · **Version:** CP2 design v2 · 2026-11-23 · **Status:** Verification planned
+**Owner:** Valentina Domozhakova · **Version:** CP2 foundation · 2026-11-30 · **Status:** Foundation verified locally; full acceptance/NFR verification planned
 
-All rows are **PLAN**. Component IDs refer to [architecture](../architecture/architecture.md), operation IDs to [OpenAPI](../../api/openapi.yaml), and ACs to the existing CP1 `stories.md`. Planned test IDs are retained from CP1; file names, CI runs, actual measurements and SHA will be added after implementation. No test execution is claimed.
+All full acceptance/NFR rows below remain **PLAN**. Component IDs refer to [architecture](../architecture/architecture.md), operation IDs to [OpenAPI](../../api/openapi.yaml), and ACs to `stories.md`. Planned AT IDs are retained from CP1. Partial foundation checks are recorded separately at the end; they do not establish complete story or NFR acceptance.
 
 ## Functional requirements
 
@@ -38,3 +38,46 @@ All rows are **PLAN**. Component IDs refer to [architecture](../architecture/arc
 | NFR-009 | C-06/07; D-03; ADR-001/002 | RES-01: CPU/RAM/termination observation during PERF-01 | PLAN |
 
 See [CP2 requirement clarifications](../architecture/architecture.md#cp2-requirement-clarifications) for proposed requirement clarifications. The call script is a preliminary integration smoke collection, not a substitute for the complete acceptance suite or NFR evidence.
+
+## Step-1 foundation checks — 2026-11-30
+
+Application/test source commit: `59e171a1590580cef53b0fec1ff60c062a6ac281`.
+Environment: Windows, CPython 3.12.12, PostgreSQL 17.7 portable server on localhost, dependencies
+from `uv.lock`. This is not the Linux 2-vCPU/4-GiB benchmark environment. Docker Engine/Desktop
+was unavailable; Docker Compose CLI 2.39.4 was used only for configuration validation.
+
+| Related requirement / component | Executed check | Local result |
+|---|---|---|
+| NFR-003/004/006; C-05/06 | `test_migrations_readiness_and_model_alignment`: empty/incompatible revision is unready; upgrade, Alembic model diff, downgrade and re-upgrade on PostgreSQL | PASS, foundation only |
+| US-001 prerequisites; NFR-003/006; C-01/02/05 | `test_seed_is_repeatable_and_authentication_scopes_overlapping_ids`: repeatable provisioning, digest storage, missing/invalid/duplicate credentials, workspace derived from key | PASS; public registry and foreign-entity API acceptance remain PLAN |
+| NFR-002/003/004/005; C-05/06 | `test_ledger_constraints_tenant_relationships_and_immutability`, `test_quota_bounds_are_enforced_by_postgresql`: composite FK/PK, quantity/quota bounds, immutable events, restrictive deletion and READ COMMITTED | PASS; event ingestion/idempotency/quota APIs not tested |
+| US-002 prerequisites; NFR-005; C-01 | `test_quantity_is_a_strict_bounded_integer`, `test_invalid_timestamps_are_rejected`, `test_timestamp_normalizes_to_utc_without_losing_precision`, `test_identifiers_follow_contract`, `test_json_media_type_malformed_json_and_size_limits` | PASS; service-level month policy belongs to step 2 |
+| NFR-005/007; C-01 | `test_errors_are_sanitized_and_correlated`, `test_request_log_has_outcome_and_duration_without_sensitive_values` | PASS, partial error/log sample; not the full 100-request OBS-01 |
+| NFR-006; C-01/05/06 | Native CLI `alembic upgrade head`, key preparation and `meterly-seed` twice; real Uvicorn HTTP health/readiness/OpenAPI and request IDs | PASS; after stopping PostgreSQL, health stayed 200 and ready returned sanitized 503 |
+| NFR-006/008; C-07 | Ruff lint/format, Mypy, lock consistency, Compose config, exact generated-credential scan of tracked/candidate files | PASS locally; container build/startup, CI and Gitleaks remain pending |
+
+Executed commands from repository root (the test DB URL was supplied privately in the environment):
+
+```powershell
+.\.venv-app\Scripts\python.exe -m pytest -q --junitxml=tmp/foundation-junit.xml
+.\.venv-app\Scripts\ruff.exe check .
+.\.venv-app\Scripts\ruff.exe format --check .
+.\.venv-app\Scripts\mypy.exe
+# UV_PROJECT_ENVIRONMENT=.venv-app and project-local uv cache/runtime were set for these tools:
+.\.tools\packages\bin\uv.exe lock --check --offline
+# POSTGRES_PASSWORD was a non-secret validation placeholder for config only:
+.\.tools\docker-compose.exe config --quiet
+```
+
+Results: **36 tests passed, 0 skipped**; Ruff lint/format passed (37 Python files); Mypy passed
+(23 source files); lock/config validation passed; generated credentials had zero matches in
+tracked/candidate files. One dependency deprecation warning remains: Starlette's TestClient warns
+that its httpx adapter is deprecated in favor of httpx2. The local JUnit file is ignored temporary
+evidence, not a published CI artifact. No coverage baseline, NFR load/recovery result or green CI
+run is claimed; these remain steps 3–5.
+
+Implementation self-review: target/implemented routes separated; schema and model compared by
+Alembic against PostgreSQL; transactions, composite keys and credential handling reviewed; no
+raw demo keys or local runtimes staged. AI-assisted implementation is disclosed for the owner's
+final review. Changes use a feature branch, separate documentation/foundation commits and a draft
+PR; the owner must review before merging. `main` and `cp1` are preserved.
