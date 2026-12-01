@@ -15,6 +15,28 @@ from pathlib import Path
 from uuid import uuid4
 
 
+def request(base: str, key: str, path: str) -> tuple[int, dict[str, object]]:
+    req = urllib.request.Request(base + path, headers={"X-API-Key": key})
+    try:
+        response = urllib.request.urlopen(req, timeout=8)
+    except urllib.error.HTTPError as error:
+        response = error
+    with response:
+        return response.status, dict(json.load(response))
+
+
+def wait_ready(base: str, key: str) -> None:
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        try:
+            if request(base, key, "/ready")[0] == 200:
+                return
+        except OSError:
+            pass
+        time.sleep(0.5)
+    raise RuntimeError("Isolated stack did not become ready")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", default="meterly:quality")
@@ -27,42 +49,16 @@ def main() -> None:
     environment = {**os.environ, "POSTGRES_PASSWORD": secrets.token_hex(32)}
     base = f"http://127.0.0.1:{args.port}"
 
-    def request(path: str) -> tuple[int, dict[str, object]]:
-        req = urllib.request.Request(base + path, headers={"X-API-Key": keys["workspace_a"]})
-        try:
-            response = urllib.request.urlopen(req, timeout=8)
-        except urllib.error.HTTPError as error:
-            response = error
-        with response:
-            return response.status, dict(json.load(response))
-
-    def wait_ready() -> None:
-        deadline = time.monotonic() + 60
-        while time.monotonic() < deadline:
-            try:
-                if request("/ready")[0] == 200:
-                    return
-            except OSError:
-                pass
-            time.sleep(0.5)
-        raise RuntimeError("Isolated stack did not become ready")
-
     with tempfile.TemporaryDirectory(prefix="stack-", dir=local) as directory:
-        folder = Path(directory)
+        folder = Path(directory).resolve()
+        folder.relative_to(local.resolve())  # Cleanup must stay inside this project's .local.
         keys = {label: secrets.token_urlsafe(32) for label in ("workspace_a", "workspace_b")}
         key_file = folder / "keys.json"
         key_file.write_text(json.dumps(keys), encoding="utf-8")
-        override = folder / "compose.yaml"
-        override.write_text(
-            "services:\n"
-            f"  api:\n    image: {json.dumps(args.image)}\n"
-            f'    ports: !override ["127.0.0.1:{args.port}:8000"]\n'
-            f"  migrate:\n    image: {json.dumps(args.image)}\n"
-            f"  seed:\n    image: {json.dumps(args.image)}\n"
-            "    volumes: !override\n      - type: bind\n"
-            f"        source: {json.dumps(key_file.as_posix())}\n"
-            "        target: /run/meterly/demo-keys.json\n        read_only: true\n",
-            encoding="utf-8",
+        environment.update(
+            METERLY_VERIFY_IMAGE=args.image,
+            METERLY_VERIFY_PORT=str(args.port),
+            METERLY_VERIFY_KEYS=key_file.as_posix(),
         )
         compose = [
             "docker",
@@ -72,14 +68,14 @@ def main() -> None:
             "-f",
             str(root / "compose.yaml"),
             "-f",
-            str(override),
+            str(root / "deploy/compose.verify.yaml"),
         ]
 
         def run(*arguments: str) -> None:
             subprocess.run([*compose, *arguments], cwd=root, env=environment, check=True)
 
         try:
-            run("up", "--no-build", "-d", "--wait")
+            run("up", "--no-build", "-d", "--wait", "--wait-timeout", "90")
             run("run", "--rm", "--no-deps", "seed")
             run("run", "--rm", "--no-deps", "seed")
             subprocess.run(
@@ -89,14 +85,16 @@ def main() -> None:
             )
             month = datetime.now(UTC).strftime("%Y-%m")
             query = f"/v1/usage?customer_id=c1&meter_code=requests&month={month}"
-            before = request(query)
+            key = keys["workspace_a"]
+            before = request(base, key, query)
             run("restart", "db", "api")
-            wait_ready()
-            assert request(query) == before, "Acknowledged usage changed after restart"
+            wait_ready(base, key)
+            if request(base, key, query) != before:
+                raise RuntimeError("Acknowledged usage changed after restart")
             run("stop", "db")
-            assert request("/health")[0] == 200
-            assert request("/ready")[0] == 503
-            assert request(query)[0] == 503
+            for path, expected in (("/health", 200), ("/ready", 503), (query, 503)):
+                if request(base, key, path)[0] != expected:
+                    raise RuntimeError(f"Unexpected HTTP status for {path}; expected {expected}")
             print(
                 "Compose smoke, repeatable seed, restart persistence and DB outage checks passed."
             )

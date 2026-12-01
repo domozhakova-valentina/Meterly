@@ -7,6 +7,7 @@ from uuid import UUID
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from helpers import event, usage
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -15,26 +16,13 @@ from meterly.repositories import metering as repository
 from meterly.services.metering import utc_now
 
 pytestmark = pytest.mark.postgres
-NOW = datetime(2026, 11, 30, 23, 59, 30, tzinfo=UTC)
 
 
-def event(event_id: str = "e1", quantity: int = 5) -> dict[str, object]:
-    return {
-        "event_id": event_id,
-        "quantity": quantity,
-        "customer_id": "c1",
-        "meter_code": "requests",
-        "timestamp": NOW.isoformat(),
-    }
-
-
-def usage(api: TestClient, **changes: str) -> dict[str, object]:
-    response = api.get(
-        "/v1/usage",
-        params={"customer_id": "c1", "meter_code": "requests", "month": "2026-11", **changes},
-    )
-    assert response.status_code == 200, response.text
-    return dict(response.json())
+@pytest.mark.parametrize("quantity", [0, -1, 1_000_000_001, True, False, "5", 5.0, None])
+def test_invalid_event_quantities_never_change_usage(api: TestClient, quantity: object) -> None:
+    response = api.post("/v1/events", json={**event(), "quantity": quantity})
+    assert response.status_code == 422
+    assert usage(api)["used"] == 0
 
 
 def test_event_retry_conflict_and_consistent_breakdown(api: TestClient) -> None:

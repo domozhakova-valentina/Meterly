@@ -2,10 +2,11 @@ openapi: 3.1.0
 info:
   title: Meterly API
   version: 1.0.0-design.1
-  description: Proposed complete MVP contract. x-planned-checkpoint denotes intended implementation, not current
-    availability. All domain requests require a workspace API key; IDs are workspace-local. JSON input max
-    16 KiB, strict integers (no strings, booleans or fractional values), no unknown fields. The service has
-    no billing or hard enforcement. Example timestamps are illustrative.
+  description: Proposed complete MVP contract. x-planned-checkpoint denotes intended
+    implementation, not current availability. All domain requests require a workspace
+    API key; IDs are workspace-local. JSON input max 16 KiB, strict integers (no strings,
+    booleans or fractional values), no unknown fields. The service has no billing
+    or hard enforcement. Example timestamps are illustrative.
 servers:
 - url: http://localhost:8000
   description: Local teaching deployment only
@@ -43,105 +44,17 @@ paths:
               example:
                 customer_id: c1
         '401':
-          description: Missing or invalid API key.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-            WWW-Authenticate:
-              schema:
-                type: string
-              description: APIKey realm="Meterly"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: invalid_api_key
-                message: Missing or invalid API key.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InvalidApiKey'
         '422':
-          description: Invalid path, query or body.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: validation_error
-                message: Invalid path, query or body.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ValidationError'
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
         '413':
-          description: JSON body exceeds 16 KiB.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: payload_too_large
-                message: JSON body exceeds 16 KiB.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
-          description: Expected application/json.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: unsupported_media_type
-                message: Expected application/json.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/UnsupportedMediaType'
         '409':
           description: Customer ID already exists.
           headers:
@@ -192,89 +105,15 @@ paths:
               example:
                 customer_id: c1
         '401':
-          description: Missing or invalid API key.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-            WWW-Authenticate:
-              schema:
-                type: string
-              description: APIKey realm="Meterly"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: invalid_api_key
-                message: Missing or invalid API key.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InvalidApiKey'
         '422':
-          description: Invalid path, query or body.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: validation_error
-                message: Invalid path, query or body.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ValidationError'
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
         '404':
-          description: Customer or meter not found in this workspace.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: not_found
-                message: Customer or meter not found in this workspace.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/EntityNotFound'
       parameters:
       - name: customer_id
         in: path
@@ -308,105 +147,17 @@ paths:
                 meter_code: requests
                 unit: request
         '401':
-          description: Missing or invalid API key.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-            WWW-Authenticate:
-              schema:
-                type: string
-              description: APIKey realm="Meterly"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: invalid_api_key
-                message: Missing or invalid API key.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InvalidApiKey'
         '422':
-          description: Invalid path, query or body.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: validation_error
-                message: Invalid path, query or body.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ValidationError'
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
         '413':
-          description: JSON body exceeds 16 KiB.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: payload_too_large
-                message: JSON body exceeds 16 KiB.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
-          description: Expected application/json.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: unsupported_media_type
-                message: Expected application/json.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/UnsupportedMediaType'
         '409':
           description: Meter code already exists.
           headers:
@@ -459,89 +210,15 @@ paths:
                 meter_code: requests
                 unit: request
         '401':
-          description: Missing or invalid API key.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-            WWW-Authenticate:
-              schema:
-                type: string
-              description: APIKey realm="Meterly"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: invalid_api_key
-                message: Missing or invalid API key.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InvalidApiKey'
         '422':
-          description: Invalid path, query or body.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: validation_error
-                message: Invalid path, query or body.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ValidationError'
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
         '404':
-          description: Customer or meter not found in this workspace.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: not_found
-                message: Customer or meter not found in this workspace.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/EntityNotFound'
       parameters:
       - name: meter_code
         in: path
@@ -554,10 +231,11 @@ paths:
       summary: Record a usage event
       tags:
       - Metering
-      description: Canonical identity is (workspace, event_id); compare customer, meter, quantity and normalized
-        timestamp. New event must occur in current UTC month and be no more than 60 seconds in future. Previously
-        accepted IDs can be retried across month boundaries. Same ID with changed payload is a 409. Acknowledge
-        only after commit.
+      description: Canonical identity is (workspace, event_id); compare customer,
+        meter, quantity and normalized timestamp. New event must occur in current
+        UTC month and be no more than 60 seconds in future. Previously accepted IDs
+        can be retried across month boundaries. Same ID with changed payload is a
+        409. Acknowledge only after commit.
       x-user-stories:
       - US-002
       - US-003
@@ -596,25 +274,7 @@ paths:
                 status: already_accepted
                 quantity: 5
         '401':
-          description: Missing or invalid API key.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-            WWW-Authenticate:
-              schema:
-                type: string
-              description: APIKey realm="Meterly"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: invalid_api_key
-                message: Missing or invalid API key.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InvalidApiKey'
         '422':
           description: Invalid event or timestamp outside allowed time window.
           headers:
@@ -639,85 +299,15 @@ paths:
                     message: New event is outside the permitted UTC time window.
                     request_id: 123e4567-e89b-12d3-a456-426614174000
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
         '413':
-          description: JSON body exceeds 16 KiB.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: payload_too_large
-                message: JSON body exceeds 16 KiB.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
-          description: Expected application/json.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: unsupported_media_type
-                message: Expected application/json.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/UnsupportedMediaType'
         '404':
-          description: Customer or meter not found in this workspace.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: not_found
-                message: Customer or meter not found in this workspace.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/EntityNotFound'
         '409':
           description: Event ID already exists with different canonical payload.
           headers:
@@ -752,15 +342,16 @@ paths:
       summary: Read monthly usage and event breakdown
       tags:
       - Metering
-      description: Read a current or historical UTC month (future months rejected). Sum and full accepted-event
-        breakdown use the same snapshot; events ordered by timestamp then event_id. No pagination or truncation
-        in MVP.
+      description: Read a current or historical UTC month (future months rejected).
+        Sum and full accepted-event breakdown use the same snapshot; events ordered
+        by timestamp then event_id. No pagination or truncation in MVP.
       x-user-stories:
       - US-004
       x-planned-checkpoint: CP2
       responses:
         '200':
-          description: Usage snapshot; empty matching set returns zero and an empty array.
+          description: Usage snapshot; empty matching set returns zero and an empty
+            array.
           headers:
             X-Request-ID:
               description: Server-generated request correlation ID.
@@ -783,89 +374,15 @@ paths:
                   quantity: 5
                   timestamp: '2026-11-30T09:00:00Z'
         '401':
-          description: Missing or invalid API key.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-            WWW-Authenticate:
-              schema:
-                type: string
-              description: APIKey realm="Meterly"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: invalid_api_key
-                message: Missing or invalid API key.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InvalidApiKey'
         '422':
-          description: Invalid path, query or body.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: validation_error
-                message: Invalid path, query or body.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ValidationError'
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
         '404':
-          description: Customer or meter not found in this workspace.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: not_found
-                message: Customer or meter not found in this workspace.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/EntityNotFound'
       parameters:
       - name: customer_id
         in: query
@@ -890,8 +407,8 @@ paths:
       summary: Set or replace monthly quota
       tags:
       - Quotas
-      description: One active policy per customer/meter; zero is valid. Last committed update wins. Changes
-        take effect immediately; no historical quota versions.
+      description: One active policy per customer/meter; zero is valid. Last committed
+        update wins. Changes take effect immediately; no historical quota versions.
       x-user-stories:
       - US-005
       x-planned-checkpoint: CP3
@@ -913,121 +430,19 @@ paths:
                 meter_code: requests
                 limit: 10
         '401':
-          description: Missing or invalid API key.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-            WWW-Authenticate:
-              schema:
-                type: string
-              description: APIKey realm="Meterly"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: invalid_api_key
-                message: Missing or invalid API key.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InvalidApiKey'
         '422':
-          description: Invalid path, query or body.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: validation_error
-                message: Invalid path, query or body.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ValidationError'
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
         '413':
-          description: JSON body exceeds 16 KiB.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: payload_too_large
-                message: JSON body exceeds 16 KiB.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
-          description: Expected application/json.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: unsupported_media_type
-                message: Expected application/json.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/UnsupportedMediaType'
         '404':
-          description: Customer or meter not found in this workspace.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: not_found
-                message: Customer or meter not found in this workspace.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/EntityNotFound'
       requestBody:
         required: true
         content:
@@ -1052,8 +467,8 @@ paths:
       summary: Read configured monthly quota
       tags:
       - Quotas
-      description: 404 if entity or quota is absent. Use the status operation to distinguish missing quota
-        from missing entity.
+      description: 404 if entity or quota is absent. Use the status operation to distinguish
+        missing quota from missing entity.
       x-user-stories:
       - US-005
       x-planned-checkpoint: CP3
@@ -1075,73 +490,13 @@ paths:
                 meter_code: requests
                 limit: 10
         '401':
-          description: Missing or invalid API key.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-            WWW-Authenticate:
-              schema:
-                type: string
-              description: APIKey realm="Meterly"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: invalid_api_key
-                message: Missing or invalid API key.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InvalidApiKey'
         '422':
-          description: Invalid path, query or body.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: validation_error
-                message: Invalid path, query or body.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ValidationError'
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
         '404':
           description: Entity or quota not found.
           headers:
@@ -1175,9 +530,9 @@ paths:
       summary: Check current-month quota
       tags:
       - Quotas
-      description: 'Read limit and usage from one consistent snapshot. remaining=max(0,limit-used); reached=used>=limit.
-        When no quota, status=not_configured and limit/remaining/reached=null. Advisory only: never reserves
-        capacity or blocks ingestion.'
+      description: 'Read limit and usage from one consistent snapshot. remaining=max(0,limit-used);
+        reached=used>=limit. When no quota, status=not_configured and limit/remaining/reached=null.
+        Advisory only: never reserves capacity or blocks ingestion.'
       x-user-stories:
       - US-006
       x-planned-checkpoint: CP3
@@ -1218,89 +573,15 @@ paths:
                     remaining: null
                     reached: null
         '401':
-          description: Missing or invalid API key.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-            WWW-Authenticate:
-              schema:
-                type: string
-              description: APIKey realm="Meterly"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: invalid_api_key
-                message: Missing or invalid API key.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InvalidApiKey'
         '422':
-          description: Invalid path, query or body.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: validation_error
-                message: Invalid path, query or body.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ValidationError'
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
         '404':
-          description: Customer or meter not found in this workspace.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: not_found
-                message: Customer or meter not found in this workspace.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/EntityNotFound'
       parameters:
       - name: customer_id
         in: path
@@ -1336,21 +617,7 @@ paths:
               example:
                 status: ok
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
   /ready:
     get:
       operationId: ready
@@ -1375,45 +642,17 @@ paths:
               example:
                 status: ready
         '503':
-          description: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: service_unavailable
-                message: Dependency unavailable; retry with the same event ID for writes with uncertain outcome.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/ServiceUnavailable'
         '500':
-          description: Unexpected internal error.
-          headers:
-            X-Request-ID:
-              description: Server-generated request correlation ID.
-              schema:
-                type: string
-                format: uuid
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: internal_error
-                message: Unexpected internal error.
-                request_id: 123e4567-e89b-12d3-a456-426614174000
+          $ref: '#/components/responses/InternalError'
 components:
   securitySchemes:
     WorkspaceKey:
       type: apiKey
       in: header
       name: X-API-Key
-      description: High-entropy provisioned workspace key. Never pass in query or log it. Use TLS if exposed
-        beyond localhost.
+      description: High-entropy provisioned workspace key. Never pass in query or
+        log it. Use TLS if exposed beyond localhost.
   schemas:
     Identifier:
       type: string
@@ -1423,8 +662,8 @@ components:
     Timestamp:
       type: string
       format: date-time
-      description: RFC 3339 timestamp with explicit offset; UTC normalization, at most six fractional digits.
-        Leap seconds are not supported.
+      description: RFC 3339 timestamp with explicit offset; UTC normalization, at
+        most six fractional digits. Leap seconds are not supported.
       pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:[0-5]\d(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$
     Customer:
       type: object
@@ -1698,3 +937,122 @@ components:
           type: integer
           minimum: 1
           maximum: 1000000000
+  responses:
+    InvalidApiKey:
+      description: Missing or invalid API key.
+      headers:
+        X-Request-ID:
+          description: Server-generated request correlation ID.
+          schema:
+            type: string
+            format: uuid
+        WWW-Authenticate:
+          schema:
+            type: string
+          description: APIKey realm="Meterly"
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: invalid_api_key
+            message: Missing or invalid API key.
+            request_id: 123e4567-e89b-12d3-a456-426614174000
+    ValidationError:
+      description: Invalid path, query or body.
+      headers:
+        X-Request-ID:
+          description: Server-generated request correlation ID.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: validation_error
+            message: Invalid path, query or body.
+            request_id: 123e4567-e89b-12d3-a456-426614174000
+    ServiceUnavailable:
+      description: Dependency unavailable; retry with the same event ID for writes
+        with uncertain outcome.
+      headers:
+        X-Request-ID:
+          description: Server-generated request correlation ID.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: service_unavailable
+            message: Dependency unavailable; retry with the same event ID for writes
+              with uncertain outcome.
+            request_id: 123e4567-e89b-12d3-a456-426614174000
+    InternalError:
+      description: Unexpected internal error.
+      headers:
+        X-Request-ID:
+          description: Server-generated request correlation ID.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: internal_error
+            message: Unexpected internal error.
+            request_id: 123e4567-e89b-12d3-a456-426614174000
+    PayloadTooLarge:
+      description: JSON body exceeds 16 KiB.
+      headers:
+        X-Request-ID:
+          description: Server-generated request correlation ID.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: payload_too_large
+            message: JSON body exceeds 16 KiB.
+            request_id: 123e4567-e89b-12d3-a456-426614174000
+    UnsupportedMediaType:
+      description: Expected application/json.
+      headers:
+        X-Request-ID:
+          description: Server-generated request correlation ID.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: unsupported_media_type
+            message: Expected application/json.
+            request_id: 123e4567-e89b-12d3-a456-426614174000
+    EntityNotFound:
+      description: Customer or meter not found in this workspace.
+      headers:
+        X-Request-ID:
+          description: Server-generated request correlation ID.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: not_found
+            message: Customer or meter not found in this workspace.
+            request_id: 123e4567-e89b-12d3-a456-426614174000

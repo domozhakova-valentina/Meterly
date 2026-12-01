@@ -19,8 +19,19 @@ def month_period(month: str, now: datetime) -> tuple[datetime, datetime]:
     if not 1 <= year <= 9998 or (year, number) > (now.year, now.month):
         raise ApiError(422, "validation_error", "Month must be a current or historical UTC month.")
     start = datetime(year, number, 1, tzinfo=UTC)
-    end = datetime(year + (number == 12), 1 if number == 12 else number + 1, 1, tzinfo=UTC)
+    if number == 12:
+        end = datetime(year + 1, 1, 1, tzinfo=UTC)
+    else:
+        end = datetime(year, number + 1, 1, tzinfo=UTC)
     return start, end
+
+
+def validate_event_time(timestamp: datetime, now: datetime) -> None:
+    same_month = (timestamp.year, timestamp.month) == (now.year, now.month)
+    if not same_month or timestamp > now + timedelta(seconds=60):
+        raise ApiError(
+            422, "event_time_out_of_range", "New event is outside the permitted UTC time window."
+        )
 
 
 def replay_result(existing: UsageEvent, event: EventInput) -> EventResult:
@@ -48,13 +59,7 @@ def record_event(
     existing = repository.find_event(session, workspace_id, event.event_id)
     if existing is not None:
         return replay_result(existing, event)
-    if (event.timestamp.year, event.timestamp.month) != (
-        now.year,
-        now.month,
-    ) or event.timestamp - now > timedelta(seconds=60):
-        raise ApiError(
-            422, "event_time_out_of_range", "New event is outside the permitted UTC time window."
-        )
+    validate_event_time(event.timestamp, now)
     require_entities(session, workspace_id, event.customer_id, event.meter_code)
     inserted = repository.insert_event(session, workspace_id, event)
     if inserted is None:
@@ -70,6 +75,7 @@ def record_event(
         try:
             session.rollback()
         finally:
+            # Even rollback can fail after a connection loss; the outcome remains uncertain.
             raise unavailable() from None
     return EventResult(event_id=event.event_id, status="accepted", quantity=event.quantity)
 

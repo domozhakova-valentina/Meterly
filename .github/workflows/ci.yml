@@ -57,8 +57,12 @@ jobs:
       - name: Isolated Compose startup, smoke and persistence
         run: uv run --no-sync python scripts/check_stack.py --image meterly:${{ github.sha }}
       - name: Scan Git history for secrets
+        # Git must trust this runner-owned checkout inside the scanner container.
         run: >-
           docker run --rm -v "$PWD:/repo" -w /repo
+          -e GIT_CONFIG_COUNT=1
+          -e GIT_CONFIG_KEY_0=safe.directory
+          -e GIT_CONFIG_VALUE_0=/repo
           ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact
           --report-format json --report-path reports/gitleaks.json
       - name: Preserve evidence

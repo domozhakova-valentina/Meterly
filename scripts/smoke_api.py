@@ -1,4 +1,4 @@
-"""Exercise the proposed CP2 API; --full additionally checks CP3 quotas."""
+"""Check the running CP2 API; --full additionally requires CP3 quota endpoints."""
 
 import argparse
 import json
@@ -19,9 +19,8 @@ def main() -> None:
     if not key:
         parser.error("Set METERLY_API_KEY to the provisioned local demo key.")
     base = args.base_url.rstrip("/")
-    if urllib.parse.urlparse(base).scheme != "https" and urllib.parse.urlparse(
-        base
-    ).hostname not in {"localhost", "127.0.0.1", "::1"}:
+    address = urllib.parse.urlparse(base)
+    if address.scheme != "https" and address.hostname not in {"localhost", "127.0.0.1", "::1"}:
         parser.error("Use HTTPS for non-local addresses.")
 
     def call(method, path, expected, body=None, authenticated=True):

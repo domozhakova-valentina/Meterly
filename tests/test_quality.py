@@ -1,3 +1,6 @@
+import io
+import json
+import logging
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
@@ -7,16 +10,18 @@ import pytest
 import yaml
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from helpers import event, usage
 from httpx import Response
 from jsonschema import Draft202012Validator, FormatChecker
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
-from test_metering import event, usage
 
 from meterly.api.dependencies import get_session
 from meterly.db import Database
+from meterly.middleware import logger
 from meterly.models import UsageEvent
+from meterly.repositories import metering as repository
 from meterly.seed import DEMO_WORKSPACES
 
 pytestmark = pytest.mark.postgres
@@ -25,6 +30,8 @@ pytestmark = pytest.mark.postgres
 def validate_response(response: Response, path: str, method: str) -> None:
     contract = yaml.safe_load(Path("api/openapi.yaml").read_text(encoding="utf-8"))
     expected = contract["paths"][path][method]["responses"][str(response.status_code)]
+    if "$ref" in expected:
+        expected = contract["components"]["responses"][expected["$ref"].split("/")[-1]]
     schema = {
         **expected["content"]["application/json"]["schema"],
         "components": contract["components"],
@@ -35,7 +42,7 @@ def validate_response(response: Response, path: str, method: str) -> None:
         assert response.json()["request_id"] == response.headers["X-Request-ID"]
 
 
-def test_contract_success_replay_and_all_documented_event_errors(api: TestClient) -> None:
+def test_event_and_usage_responses_match_contract(api: TestClient) -> None:
     for path in ("/health", "/ready"):
         validate_response(api.get(path), path, "get")
     for body in (
@@ -54,6 +61,8 @@ def test_contract_success_replay_and_all_documented_event_errors(api: TestClient
         validate_response(response, "/v1/events", "post")
     params = {"customer_id": "c1", "meter_code": "requests", "month": "2026-11"}
     validate_response(api.get("/v1/usage", params=params), "/v1/usage", "get")
+    for changes in ({"customer_id": "absent"}, {"month": "invalid"}):
+        validate_response(api.get("/v1/usage", params={**params, **changes}), "/v1/usage", "get")
     assert usage(api)["used"] == 5
 
 
@@ -83,6 +92,50 @@ def test_database_outage_never_acknowledges_or_leaks_details(api: TestClient) ->
     assert usage(api)["used"] == 0
 
 
+def test_unexpected_failure_is_a_sanitized_contract_error(
+    api: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_insert(session: Session, workspace_id: UUID, body: object) -> None:
+        raise RuntimeError("private customer payload")
+
+    monkeypatch.setattr(repository, "insert_event", fail_insert)
+    response = api.post("/v1/events", json=event())
+    assert response.status_code == 500
+    validate_response(response, "/v1/events", "post")
+    assert "private" not in response.text
+    assert usage(api)["used"] == 0
+
+
+def test_100_request_logs_have_ids_outcomes_and_no_sensitive_data(
+    api: TestClient,
+    demo_keys: dict[str, str],
+) -> None:
+    output = io.StringIO()
+    handler = logging.StreamHandler(output)
+    logger.addHandler(handler)
+    request_ids = set()
+    try:
+        for number in range(50):
+            body = event(f"sensitive-event-{number}")
+            for expected_status in (201, 200):
+                response = api.post("/v1/events", json=body)
+                assert response.status_code == expected_status
+                request_ids.add(response.headers["X-Request-ID"])
+    finally:
+        logger.removeHandler(handler)
+    records = [json.loads(line) for line in output.getvalue().splitlines()]
+    assert len(records) == len(request_ids) == 100
+    assert {record["request_id"] for record in records} == request_ids
+    assert all(
+        record["duration_ms"] >= 0 and record["operation"] == "/v1/events" for record in records
+    )
+    assert [record["status"] for record in records].count(201) == 50
+    assert [record["status"] for record in records].count(200) == 50
+    assert "sensitive-event" not in output.getvalue()
+    assert all(key not in output.getvalue() for key in demo_keys.values())
+
+
 def test_usage_half_open_boundaries_filters_and_new_connections(
     api: TestClient,
     migrated_database: Database,
@@ -107,6 +160,12 @@ def test_usage_half_open_boundaries_filters_and_new_connections(
     assert api.post("/v1/events", json=event()).status_code == 201
     assert (
         api.post("/v1/events", json={**event("other"), "meter_code": "a_jobs"}).status_code == 201
+    )
+    assert (
+        api.post(
+            "/v1/events", json={**event("other-customer"), "customer_id": "a_only"}
+        ).status_code
+        == 201
     )
     before = usage(api)
     assert before["used"] == 1_000_000_005

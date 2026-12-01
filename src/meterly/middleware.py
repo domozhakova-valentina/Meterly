@@ -41,9 +41,10 @@ async def read_json_body(scope: Scope, receive: Receive) -> bytes:
         message = await receive()
         if message["type"] == "http.disconnect":
             raise ApiError(422, "validation_error", "Incomplete request body.")
-        body.extend(message.get("body", b""))
-        if len(body) > BODY_LIMIT:
+        chunk = message.get("body", b"")
+        if len(body) + len(chunk) > BODY_LIMIT:
             raise ApiError(413, "payload_too_large", "JSON body exceeds 16 KiB.")
+        body.extend(chunk)
         if not message.get("more_body", False):
             return bytes(body)
 

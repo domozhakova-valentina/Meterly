@@ -3,6 +3,7 @@ from pathlib import Path
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 
 class Settings(BaseSettings):
@@ -17,7 +18,7 @@ class Settings(BaseSettings):
     def require_postgresql(cls, value: SecretStr) -> SecretStr:
         try:
             url = make_url(value.get_secret_value())
-        except Exception:
+        except (ArgumentError, ValueError):
             raise ValueError("DATABASE_URL must be a PostgreSQL psycopg URL") from None
         if url.drivername != "postgresql+psycopg" or not url.database:
             raise ValueError("DATABASE_URL must be a PostgreSQL psycopg URL")
