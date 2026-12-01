@@ -1,8 +1,8 @@
 # Meterly — Architecture
 
 **Owner:** Valentina Domozhakova<br>
-**Version:** CP2 design v2 · 2026-11-23<br>
-**Status:** Target design specified; steps 1–2 foundation and metering slice implemented; full CP2 acceptance pending.
+**Version:** CP2 review · 2026-12-01<br>
+**Status:** CP2 API implemented and checked locally; hosted CI and submission pending.
 
 ## 1. Overview
 
@@ -27,9 +27,9 @@ The operator configures the metering context and reviews usage; the SaaS applica
 | ID | Component | Responsibility | Requirements |
 |---|---|---|---|
 | C-01 | API and authentication | Validate API key, derive workspace, validate inputs, map errors, assign request ID | All US; NFR-001, 003, 005, 007 |
-| C-02 | Registry | Create and retrieve customers/meters | US-001 |
+| C-02 | Registry | Seeded customers/meters at CP2; public API at CP3 | US-001 |
 | C-03 | Metering | Accept unique events, handle replays/conflicts, calculate usage and event breakdown | US-002–004; NFR-002 |
-| C-04 | Quotas | Upsert limit, calculate a current-month status snapshot | US-005–006 |
+| C-04 | Quotas (CP3) | Planned limit configuration and status API | US-005–006 |
 | C-05 | Persistence | Workspace-scoped queries, transactions, constraints and migrations | NFR-002, 003, 004 |
 | C-06 | PostgreSQL | Durable source of truth for events and configuration | NFR-001, 002, 003, 004, 009 |
 | C-07 | Delivery workflow | Fixed dependencies, container build, CI and reproducible startup | NFR-006, 008, 009 |
@@ -77,21 +77,15 @@ CREATE INDEX ix_usage_events_reporting
     ON usage_events (workspace_id, customer_id, meter_code, occurred_at, event_id);
 ```
 
-For a known customer and meter, use a half-open time range, never local-time month extraction. For example (named bind parameters are illustrative):
+The implemented usage query selects events once for the authenticated workspace, customer,
+meter and half-open UTC month interval `[start, end)`, ordered by `occurred_at, event_id`.
+The service builds the complete breakdown and sums integer quantities from those same rows,
+so total and detail describe one statement snapshot. There is no separate counter or pagination.
+The implementation is in `repositories/metering.py` and `services/metering.py`.
 
-```sql
-SELECT COALESCE(SUM(quantity), 0) AS used
-FROM usage_events
-WHERE workspace_id = :workspace_id
-  AND customer_id = :customer_id
-  AND meter_code = :meter_code
-  AND occurred_at >= :period_start
-  AND occurred_at < :period_end;
-```
-
-Use the same filter for event detail, ordered by `occurred_at, event_id`. Total and detail must refer to the same snapshot. In the MVP the usage endpoint can select the matching rows once and sum their quantities in Python; the quota endpoint can use SQL aggregation with a left join to the quota row in a single statement. PostgreSQL SUM(BIGINT) returns NUMERIC: convert to an exact Python integer, never float. JSON totals are integers; clients must use integer-safe parsing for totals beyond their native precision.
-
-Quota configuration uses an atomic insert/update on its composite primary key (last committed write wins). It does not rewrite events or historical totals. The limit is current policy, not a monthly balance that must be reset by a background job.
+For CP3, quota configuration will upsert one active policy on its composite key. The quota
+status query must read the policy and current usage consistently. PostgreSQL SUM(BIGINT)
+returns NUMERIC; convert it to an exact integer, never a float.
 
 ### Storage lifecycle
 
@@ -101,7 +95,7 @@ Quota configuration uses an atomic insert/update on its composite primary key (l
 - Retain accepted events for the entire coursework dataset. No retention job or event edit/delete API is included. Review storage growth and full-breakdown response size after load testing; pagination/retention would need a contract change.
 - Persist database data in a named volume. See [Deployment and quality targets](#6-deployment-and-quality-targets) for backup and restore targets.
 
-**Verification:** AT-001–AT-012, REL-01, SEC-01, DATA-01, PERF-01 (all PLAN). See the [traceability matrix](../requirements/traceability.md).
+**Verification:** implemented CP2 cases and planned CP3/NFR work are distinguished in the [traceability matrix](../requirements/traceability.md).
 
 ## 5. Key workflows
 
@@ -139,7 +133,7 @@ Use the CP1 NFR benchmark: 2 vCPU / 4 GiB combined API+DB host, 100 workspaces �
 
 Proposed recovery target: daily logical backups to storage outside the database volume, RPO ≤ 24 h (assuming a successful daily backup), test restore ≤ 10 min and no missing records from the captured snapshot. Verify backup freshness and restore a 1,000-event fixture; host/volume loss is not zero-loss. Agree this target with the supervisor before CP2 acceptance. No automatic failover or production SLA is promised.
 
-C-07 uses GitHub Actions, Ruff, Mypy, Pytest/coverage, Docker build and secret scanning. Link actual reports and the coverage baseline only after implementation. Target test environment for later CD is an isolated Compose deployment on an available runner; immutable images tagged by SHA, readiness/smoke checks and previous-image rollback. Use compatible migrations or a documented restore with its data-loss window. Detailed pipeline and test strategy are the next task, not part of this design package.
+C-07 is defined in `.github/workflows/ci.yml`: Ruff, Mypy, PostgreSQL tests, coverage, package/image builds, isolated Compose verification and Gitleaks. Local results and coverage are in [test strategy](../quality/test-strategy.md); hosted execution is still pending. The [CD plan](../../deploy/cd-plan.md) describes the CP3 test environment, immutable images, migrations, smoke and rollback.
 
 ## 7. Security and failure handling
 
@@ -165,17 +159,10 @@ The diagrams describe the target implementation. Confirm them against actual cod
 
 ### Repository reconciliation and open decisions
 
-Inspected on 2026-11-30. Starting branch: `main`; HEAD: `4bb1724` (Record CP1 commit SHA).
-The existing `cp1` tag resolves to `28dd973533e10420ae1407c3bf4f5642084d42e4`, matching README.
-No tracked edits were present. The v2 architecture/ADR/API/traceability package and smoke script
-were already present as untracked files; they were retained rather than regenerated. The archive
-packages mentioned in the handoff were not supplied separately, so their identity is not asserted.
-Implementation branch: `feat/cp2-foundation`. The CP1 tag and its SHA remain unchanged.
-
-Resolved documentation differences: B-002 is seeded persistence at CP2 and public registration at
-CP3; B-005/B-006 have an initial CP2 slice with full acceptance at CP3. R-05 and AC-007 now match
-the contract's proposed 60-second allowance and cross-month replay semantics. AC-003/006/013
-distinguish foreign-only IDs from overlapping workspace-local IDs. No US/AC/NFR IDs were removed.
+The CP1 snapshot is preserved at `cp1`; its SHA is recorded in README. CP2 uses seeded setup,
+while public registry and quota APIs remain CP3. R-05/AC-007 define the proposed 60-second time
+allowance; AC-003/006/013 distinguish foreign-only IDs from overlapping workspace-local IDs.
+No BR/US/AC/NFR identifiers were removed.
 
 | Decision | Current design | Confirmation / evidence |
 |---|---|---|
@@ -184,6 +171,8 @@ distinguish foreign-only IDs from overlapping workspace-local IDs. No US/AC/NFR 
 | Recovery | RPO <=24 h with successful daily external backup; restore <=10 min | Pending supervisor confirmation; no recovery measurement claimed |
 | AI/ML applicability | Not applicable: deterministic integer ledger, exact sums and quota arithmetic; no inference/model dependency | Technical rationale reviewed; supervisor acceptance of N/A not supplied |
 
-The coursework PDF requires a business slice, functioning CI, test strategy/coverage baseline and
-CD plan for full CP2. These belong to steps 2–5 and are not satisfied by health endpoints or this
-step-1 foundation. Do not mark CP2 accepted or create a `cp2` release tag at this stage.
+The local business slice, test strategy, coverage baseline, CI definition and CD plan are present.
+Before tagging CP2, complete hosted CI (including a failing-check demonstration), a clean-checkout
+container run and the confirmations above. PR #1 was closed at the owner's request; agree the
+individual review procedure with the supervisor. Local self-review is not a recorded exception
+to the coursework's PR/self-review requirement.

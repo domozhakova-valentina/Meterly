@@ -1,6 +1,6 @@
 # ADR-001 — Modular monolith
 
-**Status:** Proposed · **Version:** CP2 design v2 · **Date:** 2026-11-23 · **Owner:** Valentina Domozhakova
+**Status:** Implemented; supervisor review pending · **Version:** CP2 review · **Date:** 2026-12-01 · **Owner:** Valentina Domozhakova
 
 ## Context and drivers
 

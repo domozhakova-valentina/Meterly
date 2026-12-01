@@ -34,4 +34,4 @@ A Linux host with **2 vCPU and 4 GiB RAM**, running the API and PostgreSQL in co
 | **CP3** | Run automated tests, CI quality gates and initial load/security checks; retain reports tied to the submitted commit |
 | **CP4** | Record actual results, raw measurements, environment details, PASS/FAIL status and backup/restore evidence |
 
-**Design notes:** Transport security at any public exposure boundary, API credential management, and the backup snapshot schedule will be documented in CP2. No AI/ML component is part of the MVP, so AI-specific NFRs are not applicable. Each NFR currently has verification status **PLAN**, not **PASS**.
+**Design notes:** Credential handling and local network boundaries are defined in architecture section 7; backup policy is in the CD plan. Any public exposure requires TLS. AI-specific quality, cost and fallback targets are not applicable because the service has no AI/ML component. Current local evidence and pending measurements are in traceability.md; proposed targets still require supervisor confirmation.

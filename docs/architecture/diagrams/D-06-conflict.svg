@@ -3,10 +3,10 @@
   <title>D-06 · Conflicting event ID</title>
   <rect width="1180" height="617" fill="#FFFFFF" />
   <text x="32" y="39.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" text-anchor="start" dominant-baseline="central">D-06 · Conflicting event ID</text>
-  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP2 design v2  /  30 Nov 2026</text>
+  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP2 review  /  01 Dec 2026</text>
   <polyline points="32,88 1148,88" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
   <polyline points="32,551 1148,551" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
-  <text x="32" y="567.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Solid: call  •  Dashed: return  •  Shaded band: scenario / invariant</text>
+  <text x="32" y="567.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Dark: call  •  Colored: return  •  Shaded band: scenario / invariant</text>
   <text x="32" y="592.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">ADR-002, ADR-003  •  NFR-002, NFR-005, NFR-007</text>
   <rect x="40" y="110" width="230" height="43" rx="10" fill="#E8F0FA" stroke="#9AAEBF" stroke-width="1.5" />
   <text x="155.0" y="131.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" text-anchor="middle" dominant-baseline="central">SaaS application</text>

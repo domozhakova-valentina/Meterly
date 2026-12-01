@@ -21,14 +21,13 @@ Keep the named volume; do not run `down --volumes` against the teaching/develope
 
 ```powershell
 docker pull $env:METERLY_IMAGE
+docker compose -p meterly-test -f compose.yaml -f deploy/compose.release.yaml run --rm migrate
 docker compose -p meterly-test -f compose.yaml -f deploy/compose.release.yaml up -d --no-build --wait
 Invoke-RestMethod http://127.0.0.1:8000/ready
 ```
 
-The migration container runs before the API. In a persistent environment, explicitly execute
-`docker compose -p meterly-test -f compose.yaml -f deploy/compose.release.yaml run --rm migrate`
-before `up`, so the new migration command is not accidentally skipped by an old completed
-container. Deploy only backward-compatible migrations while an old API may still be running;
+The explicit migration command also handles an existing environment with a previously completed
+migration container. Deploy only backward-compatible migrations while an old API may still be running;
 otherwise schedule maintenance. Failed migration/readiness/smoke marks the deployment failed.
 Use separately provisioned demo credentials for smoke, never real customer production data.
 

@@ -1,0 +1,221 @@
+{
+  "checkpoint": "CP2",
+  "package_date": "2026-12-01",
+  "source_commit": "4151579d73a7a4531474b72a1e6af8cde31bdbef",
+  "status": "Local verification passed; hosted CI and supervisor acceptance not recorded",
+  "environment": {
+    "python": "3.12.12",
+    "test_client_os": "Windows",
+    "database": "PostgreSQL 17.7 in Docker",
+    "test_database": "Disposable meterly-review-db; removed after checks",
+    "performance_benchmark": "Not performed"
+  },
+  "tests": {
+    "tests": 70,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "coverage": {
+    "application": {
+      "covered_lines": 471,
+      "num_statements": 512,
+      "percent_covered": 90.54054054054055,
+      "percent_covered_display": "91",
+      "missing_lines": 41,
+      "excluded_lines": 0,
+      "percent_statements_covered": 91.9921875,
+      "percent_statements_covered_display": "92",
+      "num_branches": 80,
+      "num_partial_branches": 13,
+      "covered_branches": 65,
+      "missing_branches": 15,
+      "percent_branches_covered": 81.25,
+      "percent_branches_covered_display": "81"
+    },
+    "services": {
+      "covered_lines": 67,
+      "num_statements": 69,
+      "missing_lines": 2,
+      "covered_branches": 17,
+      "num_branches": 18
+    },
+    "modules": {
+      "src/meterly/__init__.py": {
+        "covered_lines": 0,
+        "num_statements": 0,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/api/__init__.py": {
+        "covered_lines": 0,
+        "num_statements": 0,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/api/dependencies.py": {
+        "covered_lines": 26,
+        "num_statements": 26,
+        "missing_lines": 0,
+        "covered_branches": 4,
+        "num_branches": 4
+      },
+      "src/meterly/api/metering.py": {
+        "covered_lines": 17,
+        "num_statements": 17,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/api/operations.py": {
+        "covered_lines": 12,
+        "num_statements": 12,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/config.py": {
+        "covered_lines": 16,
+        "num_statements": 19,
+        "missing_lines": 3,
+        "covered_branches": 1,
+        "num_branches": 2
+      },
+      "src/meterly/db.py": {
+        "covered_lines": 14,
+        "num_statements": 15,
+        "missing_lines": 1,
+        "covered_branches": 1,
+        "num_branches": 2
+      },
+      "src/meterly/demo_keys.py": {
+        "covered_lines": 25,
+        "num_statements": 35,
+        "missing_lines": 10,
+        "covered_branches": 6,
+        "num_branches": 8
+      },
+      "src/meterly/errors.py": {
+        "covered_lines": 24,
+        "num_statements": 24,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/main.py": {
+        "covered_lines": 48,
+        "num_statements": 49,
+        "missing_lines": 1,
+        "covered_branches": 3,
+        "num_branches": 4
+      },
+      "src/meterly/middleware.py": {
+        "covered_lines": 76,
+        "num_statements": 82,
+        "missing_lines": 6,
+        "covered_branches": 21,
+        "num_branches": 26
+      },
+      "src/meterly/models.py": {
+        "covered_lines": 42,
+        "num_statements": 42,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/repositories/__init__.py": {
+        "covered_lines": 0,
+        "num_statements": 0,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/repositories/metering.py": {
+        "covered_lines": 15,
+        "num_statements": 15,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/repositories/workspaces.py": {
+        "covered_lines": 5,
+        "num_statements": 5,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/schemas.py": {
+        "covered_lines": 50,
+        "num_statements": 50,
+        "missing_lines": 0,
+        "covered_branches": 2,
+        "num_branches": 2
+      },
+      "src/meterly/security.py": {
+        "covered_lines": 3,
+        "num_statements": 3,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/seed.py": {
+        "covered_lines": 31,
+        "num_statements": 49,
+        "missing_lines": 18,
+        "covered_branches": 10,
+        "num_branches": 14
+      },
+      "src/meterly/services/__init__.py": {
+        "covered_lines": 0,
+        "num_statements": 0,
+        "missing_lines": 0,
+        "covered_branches": 0,
+        "num_branches": 0
+      },
+      "src/meterly/services/metering.py": {
+        "covered_lines": 54,
+        "num_statements": 56,
+        "missing_lines": 2,
+        "covered_branches": 15,
+        "num_branches": 16
+      },
+      "src/meterly/services/readiness.py": {
+        "covered_lines": 13,
+        "num_statements": 13,
+        "missing_lines": 0,
+        "covered_branches": 2,
+        "num_branches": 2
+      }
+    }
+  },
+  "checks": {
+    "ruff_lint": "PASS",
+    "ruff_format": "PASS",
+    "mypy_strict": "PASS",
+    "complexity_over_15": "No findings in src/ and scripts/",
+    "wheel_build": "PASS",
+    "locked_dependencies": "PASS",
+    "source_only_docker_build": "PASS",
+    "compose_migrations_seed_smoke_restart_outage": "PASS",
+    "gitleaks_current_files": "PASS",
+    "gitleaks_git_history": "PASS; 11 commits at source parent 22a3db8",
+    "deliberate_local_test_lint_failure": "Nonzero exit statuses confirmed"
+  },
+  "hosted_ci": {
+    "branch": "feat/cp2-foundation",
+    "observed_run_count": 0,
+    "checked_on": "2026-12-01",
+    "negative_ci_experiment": "Not executed"
+  },
+  "known_warning": "Starlette TestClient httpx adapter deprecation; tests pass",
+  "approval": "No supervisor/owner approval evidence supplied",
+  "local_evidence": [
+    "reports/review-junit.xml",
+    "reports/review-coverage.json",
+    "reports/review-coverage.xml",
+    "reports/review-htmlcov/index.html",
+    "reports/review-gitleaks-history.json"
+  ]
+}

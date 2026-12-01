@@ -2,7 +2,7 @@
 
 **Owner:** Valentina Domozhakova  
 **Version:** CP2 alignment · 2026-11-30 (CP1 snapshot preserved at `cp1`)
-**Status:** MVP stories and acceptance criteria specified; implementation planned
+**Status:** US-002–004 implemented locally; public setup and quotas planned for CP3
 
 ## Shared terminology and Definition of Done
 
@@ -13,7 +13,7 @@
 - **Reporting period:** a UTC calendar month: `[first day 00:00 UTC, first day of next month 00:00 UTC)`.
 - **Access:** the API uses workspace-scoped credentials. "Operator" and "integrating application" describe user activities, not separate permission roles in the MVP.
 
-All six stories are **Must-have / MVP**, owned and implemented by **Valentina Domozhakova**. A story is **Done** when its acceptance criteria pass, relevant negative/security cases are covered, and the implementation, tests and API documentation are linked to the corresponding requirements. Components, operation IDs and planned tests are mapped in [traceability.md](traceability.md). The AT IDs below refer to **planned**, not executed, acceptance tests. CP2 uses seeded customers/meters; public registration and quota APIs remain CP3. Foundation checks alone do not complete a story.
+All six stories are **Must-have / MVP**, owned and implemented by **Valentina Domozhakova**. A story is **Done** when its acceptance criteria pass, relevant negative/security cases are covered, and the implementation, tests and API documentation are linked to the corresponding requirements. Components, operation IDs and planned tests are mapped in [traceability.md](traceability.md). AT IDs identify acceptance scenarios; their current evidence status is in traceability.md. CP2 uses seeded customers/meters; public registration and quota APIs remain CP3. Foundation checks alone do not complete a story.
 
 ## US-001 — Set up the metering context
 
@@ -83,7 +83,7 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 - **AC-010:** Given two concurrent requests with the same workspace/event ID and payload, when both finish, then no more than one new event is stored and the total increases only once.
 
 **Test data:** Identical retry, changed-payload retry and concurrent same-ID requests.  
-**Backlog / evidence plan:** B-005; AT-005/AT-006; test and database constraint evidence added in CP3.
+**Backlog / evidence plan:** B-005; AT-005/AT-006; local race/constraint evidence is linked in traceability.md; the full NFR workload follows at CP3.
 
 ## US-004 — Inspect usage and its breakdown
 

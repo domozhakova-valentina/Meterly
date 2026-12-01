@@ -2,7 +2,7 @@
 
 **Owner:** Valentina Domozhakova  
 **Version:** CP2 alignment · 2026-11-30 (CP1 snapshot preserved at `cp1`)
-**Status:** Backlog defined; implementation planned  
+**Status:** CP2 implementation and local checks complete; CI/submission pending<br>
 **Project format:** Individual project; all tasks are owned by Valentina Domozhakova.
 
 **Priorities:** **Must** = required for the agreed MVP or course quality gates; **Could** = optional and not required for acceptance. Estimates are indicative **ideal working days**, not calendar deadlines.
@@ -27,7 +27,7 @@
 ## Delivery sequence
 
 - **CP1 — Requirements:** Complete the Product Brief, User Story Map, User Stories, NFR register and this backlog. No implementation is claimed at this checkpoint.
-- **CP2 — Architecture and skeleton:** Deliver B-001, seeded persistence/provisioning in B-002, B-003/B-009/B-010 and an initial B-004–B-006 ingestion/retry/usage slice. Demonstrate a request → business logic → persistence → response path and a functioning initial CI pipeline. Step 1 delivers only the foundation; business routes, CI and CP2 acceptance are subsequent work.
+- **CP2 — Architecture and skeleton:** Deliver B-001, seeded persistence/provisioning in B-002, B-003/B-009/B-010 and an initial B-004–B-006 ingestion/retry/usage slice. Demonstrate a request → business logic → persistence → response path and a functioning initial CI pipeline. The local slice and CI definition exist; hosted CI and CP2 acceptance are still pending.
 - **CP3 — MVP and quality:** Complete the remaining Must-have functionality in B-004–B-008, automated checks and CD in B-011. Demonstrate both end-to-end scenarios and an error case.
 - **CP4 — Release readiness:** Complete B-012/B-013, acceptance and NFR evidence, recovery/rollback verification, and the release package.
 

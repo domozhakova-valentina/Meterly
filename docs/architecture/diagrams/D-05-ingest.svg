@@ -3,10 +3,10 @@
   <title>D-05 · Event ingestion and safe retry</title>
   <rect width="1180" height="918" fill="#FFFFFF" />
   <text x="32" y="39.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" text-anchor="start" dominant-baseline="central">D-05 · Event ingestion and safe retry</text>
-  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP2 design v2  /  30 Nov 2026</text>
+  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP2 review  /  01 Dec 2026</text>
   <polyline points="32,88 1148,88" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
   <polyline points="32,852 1148,852" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
-  <text x="32" y="868.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Solid: call  •  Dashed: return  •  Shaded band: scenario / invariant</text>
+  <text x="32" y="868.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Dark: call  •  Colored: return  •  Shaded band: scenario / invariant</text>
   <text x="32" y="893.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">ADR-002, ADR-003  •  NFR-002, NFR-005, NFR-007, NFR-004</text>
   <rect x="40" y="110" width="230" height="43" rx="10" fill="#E8F0FA" stroke="#9AAEBF" stroke-width="1.5" />
   <text x="155.0" y="131.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" text-anchor="middle" dominant-baseline="central">SaaS application</text>
@@ -28,13 +28,13 @@
   <text x="590.0" y="223.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Authenticate key; validate request</text>
   <polyline points="740,280 1025,280" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
   <polygon points="1025,280 1017.0170456949865,284.15601257987333 1017.0170456949865,275.84398742012667" fill="#203B57" />
-  <text x="882.5" y="266.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Check existing ID, customer and meter</text>
+  <text x="882.5" y="266.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">SELECT existing event ID</text>
   <polyline points="1025,323 740,323" stroke="#246958" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
   <polygon points="740,323 747.9829543050135,318.84398742012667 747.9829543050135,327.15601257987333" fill="#246958" />
-  <text x="882.5" y="309.0" fill="#246958" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">No existing event; entities found</text>
+  <text x="882.5" y="309.0" fill="#246958" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">No existing event</text>
   <polyline points="740,345 805,345 805,368 740,368" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
   <polygon points="740,368 747.9829543050135,363.84398742012667 747.9829543050135,372.15601257987333" fill="#203B57" />
-  <text x="810" y="354.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Validate event month and time skew</text>
+  <text x="810" y="354.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Validate time; check customer/meter</text>
   <polyline points="740,409 1025,409" stroke="#203B57" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
   <polygon points="1025,409 1017.0170456949865,413.15601257987333 1017.0170456949865,404.84398742012667" fill="#203B57" />
   <text x="882.5" y="395.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">INSERT ON CONFLICT DO NOTHING</text>
