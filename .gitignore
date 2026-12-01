@@ -17,3 +17,4 @@ coverage.xml
 dist/
 build/
 tmp/
+reports/

@@ -20,7 +20,8 @@ from meterly.config import Settings
 from meterly.db import Database
 from meterly.main import create_app
 from meterly.schemas import EventInput
-from meterly.seed import DEMO_WORKSPACES
+from meterly.seed import DEMO_WORKSPACES, provision_demo
+from meterly.services.metering import utc_now
 
 
 @pytest.fixture
@@ -108,3 +109,16 @@ def migrated_database(pg_environment: Settings) -> Iterator[Database]:
 @pytest.fixture
 def demo_keys() -> dict[str, str]:
     return {label: secrets.token_urlsafe(32) for label in DEMO_WORKSPACES}
+
+
+@pytest.fixture
+def api(
+    migrated_database: Database, pg_environment: Settings, demo_keys: dict[str, str]
+) -> Iterator[TestClient]:
+    with migrated_database.sessions.begin() as session:
+        provision_demo(session, demo_keys)
+    app = create_app(pg_environment)
+    app.dependency_overrides[utc_now] = lambda: datetime(2026, 11, 30, 23, 59, 30, tzinfo=UTC)
+    with TestClient(app) as client:
+        client.headers["X-API-Key"] = demo_keys["workspace_a"]
+        yield client

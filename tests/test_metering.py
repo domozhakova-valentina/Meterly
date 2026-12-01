@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from threading import Barrier
@@ -11,29 +10,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from meterly.config import Settings
-from meterly.db import Database
-from meterly.main import create_app
 from meterly.models import UsageEvent
 from meterly.repositories import metering as repository
-from meterly.seed import provision_demo
 from meterly.services.metering import utc_now
 
 pytestmark = pytest.mark.postgres
 NOW = datetime(2026, 11, 30, 23, 59, 30, tzinfo=UTC)
-
-
-@pytest.fixture
-def api(
-    migrated_database: Database, pg_environment: Settings, demo_keys: dict[str, str]
-) -> Iterator[TestClient]:
-    with migrated_database.sessions.begin() as session:
-        provision_demo(session, demo_keys)
-    app = create_app(pg_environment)
-    app.dependency_overrides[utc_now] = lambda: NOW
-    with TestClient(app) as client:
-        client.headers["X-API-Key"] = demo_keys["workspace_a"]
-        yield client
 
 
 def event(event_id: str = "e1", quantity: int = 5) -> dict[str, object]:

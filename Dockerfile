@@ -8,6 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY --from=uv /uv /usr/local/bin/uv
 COPY pyproject.toml uv.lock ./
+ENV UV_HTTP_TIMEOUT=180
 RUN uv sync --locked --no-dev --no-install-project
 COPY src ./src
 COPY alembic.ini ./
