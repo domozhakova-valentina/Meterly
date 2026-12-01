@@ -1,0 +1,8 @@
+# Use with the repository compose.yaml and --no-build. METERLY_IMAGE is an immutable SHA tag/digest.
+services:
+  api:
+    image: ${METERLY_IMAGE:?Set an immutable image reference}
+  migrate:
+    image: ${METERLY_IMAGE:?Set an immutable image reference}
+  seed:
+    image: ${METERLY_IMAGE:?Set an immutable image reference}

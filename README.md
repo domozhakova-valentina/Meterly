@@ -38,6 +38,8 @@ Detailed functional requirements, acceptance criteria, and scope boundaries are 
 | [Architecture decisions](docs/adr/ADR-001-modular-monolith.md) | Modular monolith; linked storage and REST decisions |
 | [OpenAPI](api/openapi.yaml) / [API guide](docs/api/api.md) | Full MVP design contract and examples; implementation status is explicit |
 | [Traceability](docs/requirements/traceability.md) | Requirements, components, operations and planned acceptance evidence |
+| [Test strategy and baseline](docs/quality/test-strategy.md) | Test layers, commands, measured coverage and remaining evidence |
+| [CD and rollback plan](deploy/cd-plan.md) | Planned test deployment, immutable images and recovery |
 
 ## Checkpoints
 
@@ -144,8 +146,8 @@ migrations itself. `uv run meterly-seed` provisions the selected DB using the lo
 
 ## Current status and remaining CP2 work
 
-Review: [draft PR #1](https://github.com/domozhakova-valentina/Meterly/pull/1), branch
-`feat/cp2-foundation`. Owner review is pending; `main` and the `cp1` tag are unchanged.
+Work branch: `feat/cp2-foundation`. [PR #1](https://github.com/domozhakova-valentina/Meterly/pull/1)
+was closed at the owner's request. No new PR is requested. `main` and `cp1` are unchanged.
 
 CP1 is preserved at its original tag and SHA. Step 0 reconciles the supplied design with current
 requirements and records pending supervisor decisions in architecture section 8. Step 1 adds the
@@ -165,10 +167,26 @@ python scripts/smoke_api.py
 ```
 
 The default collection has passed against native Uvicorn and PostgreSQL. `--full` requires CP3
-quota endpoints. Public registry/quota endpoints remain CP3. Steps 3–5 still
-include full acceptance/concurrency tests, strategy/coverage baseline, GitHub Actions, CD plan,
-clean-checkout container evidence and submission. Supervisor confirmations, a green CI run and
+quota endpoints. Public registry/quota endpoints remain CP3. Full acceptance/NFR workloads,
+hosted CI validation, fresh-image network verification and submission remain open.
+Supervisor confirmations, a green CI run and
 the immutable `cp2` tag are not claimed.
 
-Actual foundation check results and review status are recorded in the traceability foundation
-section; full acceptance/NFR rows stay PLAN until their complete evidence exists.
+Steps 3–4 now include unit/PostgreSQL/OpenAPI tests, coverage artifacts, an isolated Compose
+verification script, a GitHub Actions workflow and a CD/rollback plan. Run the additional checks:
+
+```powershell
+uv run pytest --junitxml=reports/junit.xml --cov=meterly --cov-report=json:reports/coverage.json --cov-report=html:reports/htmlcov
+docker build -t meterly:quality .
+uv run python scripts/check_stack.py --image meterly:quality
+```
+
+Set METERLY_TEST_DATABASE_URL as described above. The stack checker needs Compose >=2.24.4 and
+creates a disposable project on port 18001, leaving your existing application and volume intact.
+[CI workflow](.github/workflows/ci.yml) runs on push, pull_request and manual dispatch; failures
+are blocking and evidence is uploaded. Full submitted-SHA CI verification and its deliberate
+negative run remain pending until executed. See the test strategy for actual local results.
+
+No cp2 tag or acceptance is claimed while CI/submission and supervisor confirmations remain open.
+Actual checks and review status are recorded in traceability; full NFR rows stay PLAN until their
+complete evidence exists. Public registry/quota functionality remains CP3.

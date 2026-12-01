@@ -112,3 +112,31 @@ Runtime Swagger now advertises exactly four implemented operations. No contract 
 migration was needed. Quota enforcement and public registry/quota routes remain CP3.
 Docker image/container verification, full acceptance matrix, coverage baseline, CI and CD plan
 remain steps 3–5; these local results do not claim completion of the CP2 checkpoint.
+
+## Steps 3–4 quality evidence — 2026-12-01
+
+The previous sections are historical snapshots. Current additions: `test_quality.py` (OpenAPI
+JSON Schema/status/header validation, outage/no-mutation, half-open month filters and fresh
+connections), `test_time_rules.py` (calendar and canonical equality), shared PostgreSQL fixtures,
+`.github/workflows/ci.yml`, `scripts/check_stack.py`, test strategy and CD/release override.
+
+Actual local results: 60 tests passed without skips against an isolated PostgreSQL 17.7 Docker
+container; Ruff lint/format and Mypy passed; application line coverage 91.87%, branch coverage
+80.77%, services line coverage 96.88%. No own modules are excluded. Exact baseline, environment,
+commands and local report paths are in [test strategy](../quality/test-strategy.md).
+
+`scripts/check_stack.py --image meterly:local` passed on a randomly named disposable Compose
+project: migrations, two seed runs, default HTTP smoke, restart-preserved usage, liveness 200
+and readiness/usage 503 while DB stopped. Its test containers/network/volume were removed;
+the owner's `meterly-check` service was preserved. New image build with the changed lock timed
+out downloading pydantic-core from PyPI; this is not recorded as a successful fresh build.
+
+Gitleaks 8.24.3 scanned a copy of tracked/candidate project files (excluding the owner's unrelated
+`.vscode` settings) with no findings. Deliberate temporary lint/test failures returned nonzero
+statuses locally. This is not the required hosted-CI negative branch experiment.
+
+The workflow defines locked dependencies, Ruff/Mypy, real PostgreSQL tests, coverage/JUnit,
+package/image builds, isolated Compose E2E, redacted Gitleaks history scan and evidence upload.
+No errors are ignored. Hosted CI for the submitted SHA and the hosted negative experiment remain
+pending until executed. CD/rollback is a plan, not a claimed deployment. Full NFR workloads,
+supervisor confirmations and CP2 release tagging remain open; no PR is opened or reopened.
