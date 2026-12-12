@@ -2,17 +2,13 @@ import io
 import json
 import logging
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import cast
 from uuid import UUID
 
 import pytest
-import yaml
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from helpers import event, usage
-from httpx import Response
-from jsonschema import Draft202012Validator, FormatChecker
+from helpers import event, usage, validate_response
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
@@ -25,21 +21,6 @@ from meterly.repositories import metering as repository
 from meterly.seed import DEMO_WORKSPACES
 
 pytestmark = pytest.mark.postgres
-
-
-def validate_response(response: Response, path: str, method: str) -> None:
-    contract = yaml.safe_load(Path("api/openapi.yaml").read_text(encoding="utf-8"))
-    expected = contract["paths"][path][method]["responses"][str(response.status_code)]
-    if "$ref" in expected:
-        expected = contract["components"]["responses"][expected["$ref"].split("/")[-1]]
-    schema = {
-        **expected["content"]["application/json"]["schema"],
-        "components": contract["components"],
-    }
-    Draft202012Validator(schema, format_checker=FormatChecker()).validate(response.json())
-    UUID(response.headers["X-Request-ID"])
-    if response.status_code >= 400:
-        assert response.json()["request_id"] == response.headers["X-Request-ID"]
 
 
 def test_event_and_usage_responses_match_contract(api: TestClient) -> None:
@@ -64,6 +45,99 @@ def test_event_and_usage_responses_match_contract(api: TestClient) -> None:
     for changes in ({"customer_id": "absent"}, {"month": "invalid"}):
         validate_response(api.get("/v1/usage", params={**params, **changes}), "/v1/usage", "get")
     assert usage(api)["used"] == 5
+
+
+def test_registered_entities_can_be_retrieved_and_used_for_metering(api: TestClient) -> None:
+    customer = {"customer_id": "new-client"}
+    meter = {"meter_code": "new-tasks", "unit": "task"}
+    for path, identifier_field, body in (
+        ("/v1/customers", "customer_id", customer),
+        ("/v1/meters", "meter_code", meter),
+    ):
+        created = api.post(path, json=body)
+        assert created.status_code == 201
+        assert created.json() == body
+        validate_response(created, path, "post")
+
+        record = api.get(f"{path}/{body[identifier_field]}")
+        assert record.status_code == 200
+        assert record.json() == body
+        validate_response(record, f"{path}/{{{identifier_field}}}", "get")
+
+    target = {"customer_id": customer["customer_id"], "meter_code": meter["meter_code"]}
+    assert api.post("/v1/events", json={**event(), **target}).status_code == 201
+    assert usage(api, **target)["used"] == 5
+
+
+@pytest.mark.parametrize(
+    ("path", "identifier_field", "body", "repeated_body", "error_code"),
+    [
+        ("/v1/customers", "customer_id", {"customer_id": "new-client"}, {}, "duplicate_customer"),
+        (
+            "/v1/meters",
+            "meter_code",
+            {"meter_code": "new-tasks", "unit": "task"},
+            {"unit": "job"},
+            "duplicate_meter",
+        ),
+    ],
+)
+def test_registry_conflicts_and_missing_records_are_workspace_scoped(
+    api: TestClient,
+    demo_keys: dict[str, str],
+    path: str,
+    identifier_field: str,
+    body: dict[str, str],
+    repeated_body: dict[str, str],
+    error_code: str,
+) -> None:
+    assert api.post(path, json=body).status_code == 201
+    modified = {**body, **repeated_body}
+    duplicate = api.post(path, json=modified)
+    assert duplicate.status_code == 409
+    assert duplicate.json()["error"] == error_code
+    validate_response(duplicate, path, "post")
+
+    record_path = f"{path}/{body[identifier_field]}"
+    other_workspace = {"X-API-Key": demo_keys["workspace_b"]}
+    foreign = api.get(record_path, headers=other_workspace)
+    missing = api.get(f"{path}/unknown-id", headers=other_workspace)
+    assert foreign.status_code == missing.status_code == 404
+    assert foreign.json()["error"] == missing.json()["error"] == "not_found"
+    assert foreign.json()["message"] == missing.json()["message"]
+    validate_response(foreign, f"{path}/{{{identifier_field}}}", "get")
+
+    assert api.post(path, json=modified, headers=other_workspace).status_code == 201
+    assert api.get(record_path, headers=other_workspace).json() == modified
+    assert api.get(record_path).json() == body
+
+
+def test_registry_validates_input_and_requires_workspace_credentials(api: TestClient) -> None:
+    for response, path, method, status in (
+        (api.post("/v1/customers", json={"customer_id": "_invalid"}), "/v1/customers", "post", 422),
+        (
+            api.post("/v1/customers", json={"customer_id": "ok", "workspace_id": "other"}),
+            "/v1/customers",
+            "post",
+            422,
+        ),
+        (
+            api.post("/v1/meters", json={"meter_code": "valid", "unit": "with spaces"}),
+            "/v1/meters",
+            "post",
+            422,
+        ),
+        (api.get("/v1/meters/_invalid"), "/v1/meters/{meter_code}", "get", 422),
+        (api.get("/v1/customers/_invalid"), "/v1/customers/{customer_id}", "get", 422),
+        (
+            api.get("/v1/customers/c1", headers={"X-API-Key": "invalid"}),
+            "/v1/customers/{customer_id}",
+            "get",
+            401,
+        ),
+    ):
+        assert response.status_code == status
+        validate_response(response, path, method)
 
 
 def test_database_outage_never_acknowledges_or_leaks_details(api: TestClient) -> None:

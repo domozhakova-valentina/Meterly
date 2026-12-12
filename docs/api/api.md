@@ -1,13 +1,12 @@
 # Meterly — API Contract and Examples
 
-**Owner:** Valentina Domozhakova · **Version:** CP2 implementation · 2026-11-30 · **Status:** CP2 four-operation subset implemented; full MVP contract includes planned CP3 operations.
+**Owner:** Valentina Domozhakova · **Version:** CP3 in progress · **Status:** MVP operations implemented.
 
 Machine-readable source: [OpenAPI 3.1](../../api/openapi.yaml). The specification defines the full MVP, including CP3 endpoints. Runtime Swagger lists only implemented operations. Shared error descriptions live in OpenAPI components.responses to avoid repeating them for every operation.
 
-The runtime exposes public `GET /health`, `GET /ready`, and authenticated `POST /v1/events`,
-`GET /v1/usage`. Every response carries `X-Request-ID`. Swagger describes only this subset.
-Follow [README](../../README.md) for startup, seed and smoke commands. The default smoke collection
-has passed against native Uvicorn/PostgreSQL; `--full` remains CP3.
+The runtime exposes public `GET /health` and `GET /ready`, and authenticated registry, event, usage
+and quota operations. Every response carries `X-Request-ID`. Follow [README](../../README.md) for startup,
+seed and smoke commands.
 
 ## 1. Common rules
 
@@ -15,15 +14,15 @@ Base URL: `http://localhost:8000` (local teaching deployment only). Use `/v1` fo
 
 All local IDs are case-sensitive, 1–128 ASCII characters (letters, digits, `.`, `_`, `-`; first character alphanumeric); units max 64. JSON write bodies max 16 KiB; unknown fields and non-integer quantity/limit values are rejected. No batch or delete operations. No explicit per-tenant rate limit in MVP; benchmark load is not an admission quota. Use UTC instants with at most six fractional digits and a timezone offset. New events can be at most 60 seconds ahead and must be in the server's current UTC month; identical accepted IDs may be replayed after month end. For reporting, `month=YYYY-MM` (years 0001–9998, not future) defines a half-open UTC period. No pagination in MVP: the complete breakdown is returned, without truncation. Revisit after performance testing.
 
-| Operation | Method / path | Story | Planned implementation |
+| Operation | Method / path | Story | Status |
 |---|---|---|---|
-| Register / read customer | POST `/v1/customers`; GET `/v1/customers/{customer_id}` | US-001 | CP3 (seed for CP2) |
-| Register / read meter | POST `/v1/meters`; GET `/v1/meters/{meter_code}` | US-001 | CP3 (seed for CP2) |
-| Record / retry event | POST `/v1/events` | US-002/003 | CP2 |
-| Monthly usage | GET `/v1/usage?customer_id=c1&meter_code=requests&month=YYYY-MM` | US-004 | CP2 |
-| Set / read quota | PUT / GET `/v1/quotas/{customer_id}/{meter_code}` | US-005 | CP3 |
-| Check quota | GET `/v1/quotas/{customer_id}/{meter_code}/status` | US-006 | CP3 |
-| Liveness / readiness | GET `/health`; GET `/ready` | Operations | CP2 |
+| Register / read customer | POST `/v1/customers`; GET `/v1/customers/{customer_id}` | US-001 | Implemented |
+| Register / read meter | POST `/v1/meters`; GET `/v1/meters/{meter_code}` | US-001 | Implemented |
+| Record / retry event | POST `/v1/events` | US-002/003 | Implemented |
+| Monthly usage | GET `/v1/usage?customer_id=c1&meter_code=requests&month=YYYY-MM` | US-004 | Implemented |
+| Set / read quota | PUT / GET `/v1/quotas/{customer_id}/{meter_code}` | US-005 | Implemented |
+| Check quota | GET `/v1/quotas/{customer_id}/{meter_code}/status` | US-006 | Implemented |
+| Liveness / readiness | GET `/health`; GET `/ready` | Operations | Implemented |
 
 ## 2. CP2 example: ingestion → persistence → usage
 
@@ -51,9 +50,15 @@ Same ID with `quantity=9`: `409 Conflict` →
 {"customer_id":"c1","meter_code":"requests","month":"2026-11","period_start":"2026-11-01T00:00:00Z","period_end":"2026-12-01T00:00:00Z","used":5,"events":[{"event_id":"e1","quantity":5,"timestamp":"2026-11-30T09:00:00Z"}]}
 ```
 
-## 3. CP3 examples: setup and quotas
+## 3. Register customers and meters
 
-`POST /v1/customers` with `{"customer_id":"c1"}` returns 201 and the created customer. `POST /v1/meters` with `{"meter_code":"requests","unit":"request"}` returns 201 and the created meter. Duplicate creation returns 409; retrieve by GET using the same local ID.
+In a seeded demo workspace, use fresh identifiers. `POST /v1/customers` with
+`{"customer_id":"new-client"}` and `POST /v1/meters` with
+`{"meter_code":"new-tasks","unit":"task"}` each return 201 and the created record. Retrieve
+them with `GET /v1/customers/new-client` and `GET /v1/meters/new-tasks`, or use them in an event.
+Duplicate creation returns 409. Reading an unknown or foreign-only ID returns 404.
+
+### Monthly quota examples
 
 `PUT /v1/quotas/c1/requests` with `{"limit":10}` returns 200 and `{"customer_id":"c1","meter_code":"requests","limit":10}`. A subsequent GET on the same path returns that policy; a missing policy returns 404.
 
@@ -89,4 +94,8 @@ $env:METERLY_API_KEY = '<your locally provisioned demo key>'
 python scripts/smoke_api.py
 ```
 
-The default call sequence checks liveness/readiness, an initial total, new event, replay, changed-payload conflict, invalid quantity and final total/breakdown. It uses a fresh ID per run; run against an isolated seeded workspace with no concurrent producer. Optional `--full` adds quota checks and requires CP3 quota endpoints (it updates the demo quota). No external Python dependencies are required. The default sequence passed on 2026-11-30 with native Uvicorn and PostgreSQL 17.7.
+The default call sequence checks liveness/readiness, an initial total, new event, replay, changed-payload
+conflict, invalid quantity and final total/breakdown. It uses a fresh event ID per run in the seeded
+workspace. For `--full`, the script registers a fresh customer and meter, checks the unconfigured
+state, sets a limit and verifies status below, at and above the limit. Run either mode in a demo
+workspace. The script uses only the Python standard library.

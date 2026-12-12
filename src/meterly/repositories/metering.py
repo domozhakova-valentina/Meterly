@@ -1,18 +1,19 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, and_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from meterly.models import Customer, Meter, UsageEvent
+from meterly.models import UsageEvent
+from meterly.repositories.registry import find_customer, find_meter
 from meterly.schemas import EventInput
 
 
 def entities_exist(session: Session, workspace_id: UUID, customer_id: str, meter_code: str) -> bool:
     return (
-        session.get(Customer, (workspace_id, customer_id)) is not None
-        and session.get(Meter, (workspace_id, meter_code)) is not None
+        find_customer(session, workspace_id, customer_id) is not None
+        and find_meter(session, workspace_id, meter_code) is not None
     )
 
 
@@ -41,6 +42,22 @@ def insert_event(session: Session, workspace_id: UUID, event: EventInput) -> Usa
     )
 
 
+def event_period_filter(
+    workspace_id: UUID,
+    customer_id: str,
+    meter_code: str,
+    start: datetime,
+    end: datetime,
+) -> ColumnElement[bool]:
+    return and_(
+        UsageEvent.workspace_id == workspace_id,
+        UsageEvent.customer_id == customer_id,
+        UsageEvent.meter_code == meter_code,
+        UsageEvent.occurred_at >= start,
+        UsageEvent.occurred_at < end,
+    )
+
+
 def list_events(
     session: Session,
     workspace_id: UUID,
@@ -52,13 +69,7 @@ def list_events(
     return list(
         session.scalars(
             select(UsageEvent)
-            .where(
-                UsageEvent.workspace_id == workspace_id,
-                UsageEvent.customer_id == customer_id,
-                UsageEvent.meter_code == meter_code,
-                UsageEvent.occurred_at >= start,
-                UsageEvent.occurred_at < end,
-            )
+            .where(event_period_filter(workspace_id, customer_id, meter_code, start, end))
             .order_by(UsageEvent.occurred_at, UsageEvent.event_id)
         )
     )

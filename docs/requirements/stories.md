@@ -2,7 +2,7 @@
 
 **Owner:** Valentina Domozhakova  
 **Version:** CP2 alignment · 2026-11-30 (CP1 snapshot preserved at `cp1`)
-**Status:** US-002–004 implemented locally; public setup and quotas planned for CP3
+**Status:** US-001–006 implemented. See traceability for verification evidence.
 
 ## Shared terminology and Definition of Done
 
@@ -13,7 +13,7 @@
 - **Reporting period:** a UTC calendar month: `[first day 00:00 UTC, first day of next month 00:00 UTC)`.
 - **Access:** the API uses workspace-scoped credentials. "Operator" and "integrating application" describe user activities, not separate permission roles in the MVP.
 
-All six stories are **Must-have / MVP**, owned and implemented by **Valentina Domozhakova**. A story is **Done** when its acceptance criteria pass, relevant negative/security cases are covered, and the implementation, tests and API documentation are linked to the corresponding requirements. Components, operation IDs and planned tests are mapped in [traceability.md](traceability.md). AT IDs identify acceptance scenarios; their current evidence status is in traceability.md. CP2 uses seeded customers/meters; public registration and quota APIs remain CP3. Foundation checks alone do not complete a story.
+All six stories are **Must-have / MVP**, owned and implemented by **Valentina Domozhakova**. A story is **Done** when its acceptance criteria pass, relevant negative/security cases are covered, and the implementation, tests and API documentation are linked to the corresponding requirements. Components, operation IDs and tests are mapped in [traceability.md](traceability.md). AT IDs identify acceptance scenarios and their current evidence status. The CP2 snapshot uses seeded customers and meters. The current API also supports registration in an existing workspace.
 
 ## US-001 — Set up the metering context
 

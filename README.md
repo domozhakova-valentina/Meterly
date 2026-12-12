@@ -4,8 +4,7 @@ A usage metering API for small B2B SaaS applications. It records consumption onc
 a client retries, and returns monthly totals with the events behind them.
 
 Meterly counts usage, not money. Billing and payments are outside the project.
-The full MVP has two journeys: accurate usage accounting and advisory monthly quotas.
-CP2 implements accounting; public customer/meter registration and quota endpoints are CP3.
+The MVP API supports customer and meter registration, accurate usage accounting and advisory monthly quotas.
 
 ## Project and checkpoints
 
@@ -17,7 +16,7 @@ tests, documentation and delivery. The implementation is AI-assisted and require
 |---|---|---|---|
 | CP1 — Requirements | `cp1` | `28dd973533e10420ae1407c3bf4f5642084d42e4` | Completed |
 | CP2 — Architecture and skeleton | Not created | [Submission record](#cp2-submission-record) | Package prepared; hosted CI and supervisor decision not recorded |
-| CP3 — MVP and quality | — | — | Planned |
+| CP3 — MVP and quality | — | — | MVP API implemented; quality and delivery work in progress |
 | CP4 — Release candidate | — | — | Planned |
 
 CP1 contains the brief, stories, USM, NFRs and backlog. CP2 adds architecture/ADRs, OpenAPI,
@@ -57,7 +56,8 @@ confirmations, and an immutable submission tag. [Defense scenario](docs/defense/
 ## Run locally
 
 Requires Docker with Compose >=2.24.4 and Python 3.12 for the standard-library demo scripts.
-Images: Python 3.12.12 and PostgreSQL 17.7. Python dependencies are fixed in `uv.lock`.
+The API image uses Python 3.12.16 on Alpine 3.25. The database image uses PostgreSQL 17.7.
+Python dependencies are fixed in `uv.lock`.
 Commands below use PowerShell from the repository root.
 
 Create a local password without replacing an existing `.env`, then start the service:
@@ -94,14 +94,19 @@ python scripts/smoke_api.py
 ```
 
 The script checks ingestion, retry, conflict, invalid quantity and usage reconciliation.
-Run it against an isolated demo workspace without another producer. `--full` requires CP3.
+Run it against an isolated demo workspace without another producer. Add `--full` to register a fresh
+customer and meter and verify quota status below, at and above the limit.
 
 | Implemented operation | Result |
 |---|---|
 | `GET /health` | Process liveness |
 | `GET /ready` | Database connectivity and Alembic revision |
+| `POST /v1/customers`, `GET /v1/customers/{customer_id}` | Register and read a customer in the authenticated workspace |
+| `POST /v1/meters`, `GET /v1/meters/{meter_code}` | Register and read a meter in the authenticated workspace |
 | `POST /v1/events` | 201 after commit; 200 for an identical retry; 409 for a changed payload |
 | `GET /v1/usage` | Exact monthly total and complete ordered breakdown |
+| `PUT /v1/quotas/{customer_id}/{meter_code}`, `GET /v1/quotas/{customer_id}/{meter_code}` | Store or read an active monthly limit |
+| `GET /v1/quotas/{customer_id}/{meter_code}/status` | Current UTC month's usage and advisory quota status |
 
 Domain endpoints require `X-API-Key`. See [API guide](docs/api/api.md) for fields and errors.
 
@@ -169,5 +174,5 @@ then `uv run uvicorn meterly.main:create_app --factory --no-access-log`.
 The submission record above is the single place for the submission key and readiness status.
 Keep its measured source revision and evidence when assigning the final submission key/tag.
 
-Full quota/registry APIs, production deployment, final load tests and backup/restore acceptance
-belong to later checkpoints; they are not extra CP2 implementation tasks.
+Production deployment, final load tests and backup/restore acceptance belong to later checkpoints
+than the CP2 submission recorded above.

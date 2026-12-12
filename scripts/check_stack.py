@@ -78,11 +78,10 @@ def main() -> None:
             run("up", "--no-build", "-d", "--wait", "--wait-timeout", "90")
             run("run", "--rm", "--no-deps", "seed")
             run("run", "--rm", "--no-deps", "seed")
-            subprocess.run(
-                [sys.executable, str(root / "scripts/smoke_api.py"), "--base-url", base],
-                env={**environment, "METERLY_API_KEY": keys["workspace_a"]},
-                check=True,
-            )
+            smoke = [sys.executable, str(root / "scripts/smoke_api.py"), "--base-url", base]
+            smoke_environment = {**environment, "METERLY_API_KEY": keys["workspace_a"]}
+            subprocess.run(smoke, env=smoke_environment, check=True)
+            subprocess.run([*smoke, "--full"], env=smoke_environment, check=True)
             month = datetime.now(UTC).strftime("%Y-%m")
             query = f"/v1/usage?customer_id=c1&meter_code=requests&month={month}"
             key = keys["workspace_a"]

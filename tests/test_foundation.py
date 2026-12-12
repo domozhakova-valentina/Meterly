@@ -15,7 +15,7 @@ from meterly.middleware import BODY_LIMIT, logger
 from meterly.schemas import EventInput
 
 
-def test_health_is_public_and_runtime_contract_has_only_implemented_routes(
+def test_health_is_public_and_runtime_contract_matches_openapi(
     client: TestClient,
 ) -> None:
     response = client.get("/health", headers={"X-Request-ID": "untrusted"})
@@ -23,14 +23,20 @@ def test_health_is_public_and_runtime_contract_has_only_implemented_routes(
     assert response.json() == {"status": "ok"}
     UUID(response.headers["X-Request-ID"])
     schema = client.get("/openapi.json").json()
-    assert set(schema["paths"]) == {"/health", "/ready", "/v1/events", "/v1/usage"}
     contract = yaml.safe_load(Path("api/openapi.yaml").read_text(encoding="utf-8"))
-    for path in schema["paths"]:
-        method = "post" if path == "/v1/events" else "get"
-        assert (
-            schema["paths"][path][method]["operationId"]
-            == contract["paths"][path][method]["operationId"]
-        )
+    assert schema["paths"].keys() == contract["paths"].keys()
+    http_methods = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
+    for path, operations in contract["paths"].items():
+        documented_methods = operations.keys() & http_methods
+        assert schema["paths"][path].keys() & http_methods == documented_methods, path
+        for method in documented_methods:
+            documented = operations[method]
+            implemented = schema["paths"][path][method]
+            assert implemented["operationId"] == documented["operationId"]
+            assert implemented["responses"].keys() == documented["responses"].keys(), (method, path)
+            assert implemented.get("security", schema.get("security", [])) == documented.get(
+                "security", contract.get("security", [])
+            ), (method, path)
 
 
 @pytest.mark.parametrize(

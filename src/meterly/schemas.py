@@ -34,6 +34,17 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
 
 
+class Customer(StrictModel):
+    customer_id: Identifier
+
+
+class Meter(StrictModel):
+    meter_code: Identifier
+    unit: Annotated[
+        str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+    ]
+
+
 class EventInput(StrictModel):
     event_id: Identifier
     customer_id: Identifier
@@ -84,3 +95,40 @@ class Usage(StrictModel):
     period_end: datetime
     used: Annotated[int, Field(ge=0)]
     events: list[Contribution]
+
+
+LimitValue = Annotated[int, Field(ge=0, le=9_007_199_254_740_991)]
+
+
+class QuotaInput(StrictModel):
+    limit: LimitValue
+
+
+class Quota(QuotaInput):
+    customer_id: Identifier
+    meter_code: Identifier
+
+
+class QuotaStatusBase(StrictModel):
+    customer_id: Identifier
+    meter_code: Identifier
+    period_start: datetime
+    period_end: datetime
+    used: Annotated[int, Field(ge=0)]
+
+
+class QuotaConfigured(QuotaStatusBase):
+    status: Literal["configured"]
+    limit: LimitValue
+    remaining: LimitValue
+    reached: bool
+
+
+class QuotaNotConfigured(QuotaStatusBase):
+    status: Literal["not_configured"]
+    limit: None
+    remaining: None
+    reached: None
+
+
+QuotaStatus = Annotated[QuotaConfigured | QuotaNotConfigured, Field(discriminator="status")]

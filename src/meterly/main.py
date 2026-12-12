@@ -10,6 +10,8 @@ from starlette.exceptions import HTTPException
 
 from meterly.api.metering import router as metering_router
 from meterly.api.operations import router
+from meterly.api.quotas import router as quotas_router
+from meterly.api.registry import router as registry_router
 from meterly.config import Settings
 from meterly.db import Database
 from meterly.errors import ApiError, error_response, unavailable
@@ -64,4 +66,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(router)
     app.include_router(metering_router)
+    app.include_router(registry_router)
+    app.include_router(quotas_router)
     return app

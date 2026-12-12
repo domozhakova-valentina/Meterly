@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 from meterly.errors import ApiError
 from meterly.repositories.workspaces import find_by_key_hash
 from meterly.security import digest_api_key
+from meterly.services.metering import utc_now
 
 workspace_key = APIKeyHeader(name="X-API-Key", scheme_name="WorkspaceKey", auto_error=False)
 
@@ -20,6 +22,7 @@ def get_session(request: Request) -> Iterator[Session]:
 
 
 SessionDependency = Annotated[Session, Depends(get_session)]
+ClockDependency = Annotated[datetime, Depends(utc_now)]
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,4 @@
-"""Check the running CP2 API; --full additionally requires CP3 quota endpoints."""
+"""Check usage accounting; --full also exercises registration and monthly quotas."""
 
 import argparse
 import json
@@ -50,16 +50,28 @@ def main() -> None:
     call("GET", "/ready", 200, authenticated=False)
     now = datetime.now(UTC)
     month = now.strftime("%Y-%m")
+    customer_id, meter_code = "c1", "requests"
+    quantity = 5
+    if args.full:
+        suffix = uuid4().hex
+        customer_id, meter_code = f"smoke-customer-{suffix}", f"smoke-meter-{suffix}"
+        customer = {"customer_id": customer_id}
+        meter = {"meter_code": meter_code, "unit": "request"}
+        check(call("POST", "/v1/customers", 201, customer) == customer, "Wrong created customer")
+        check(call("POST", "/v1/meters", 201, meter) == meter, "Wrong created meter")
+        check(call("GET", f"/v1/customers/{customer_id}", 200) == customer, "Wrong customer")
+        check(call("GET", f"/v1/meters/{meter_code}", 200) == meter, "Wrong meter")
+        quantity = 8
     query = "/v1/usage?" + urllib.parse.urlencode(
-        {"customer_id": "c1", "meter_code": "requests", "month": month}
+        {"customer_id": customer_id, "meter_code": meter_code, "month": month}
     )
     call("GET", query, 401, authenticated=False)
     before = call("GET", query, 200)["used"]
     event = {
         "event_id": str(uuid4()),
-        "customer_id": "c1",
-        "meter_code": "requests",
-        "quantity": 5,
+        "customer_id": customer_id,
+        "meter_code": meter_code,
+        "quantity": quantity,
         "timestamp": now.isoformat().replace("+00:00", "Z"),
     }
     check(call("POST", "/v1/events", 201, event)["status"] == "accepted", "Wrong acceptance status")
@@ -73,7 +85,7 @@ def main() -> None:
     )
     call("POST", "/v1/events", 422, {**event, "event_id": str(uuid4()), "quantity": 0})
     after = call("GET", query, 200)
-    check(after["used"] == before + 5, "Unexpected usage change (use isolated workspace)")
+    check(after["used"] == before + quantity, "Unexpected usage change (use isolated workspace)")
     check(
         sum(item["quantity"] for item in after["events"]) == after["used"],
         "Breakdown does not reconcile",
@@ -83,13 +95,25 @@ def main() -> None:
         "Missing or duplicate accepted event",
     )
     if args.full:
-        path = "/v1/quotas/c1/requests"
-        call("PUT", path, 200, {"limit": after["used"] + 2})
+        path = f"/v1/quotas/{customer_id}/{meter_code}"
         status = call("GET", path + "/status", 200)
-        check(status["remaining"] == 2 and status["reached"] is False, "Wrong below-limit status")
-        call("PUT", path, 200, {"limit": after["used"]})
+        check(status["status"] == "not_configured" and status["used"] == 8, "Wrong missing quota")
+        call("PUT", path, 200, {"limit": 10})
+        check(call("GET", path, 200)["limit"] == 10, "Wrong stored limit")
         status = call("GET", path + "/status", 200)
-        check(status["remaining"] == 0 and status["reached"] is True, "Wrong at-limit status")
+        check(
+            status["used"] == 8 and status["remaining"] == 2 and status["reached"] is False,
+            "Wrong below-limit status",
+        )
+        for added, expected_used in ((2, 10), (3, 13)):
+            call("POST", "/v1/events", 201, {**event, "event_id": str(uuid4()), "quantity": added})
+            status = call("GET", path + "/status", 200)
+            check(
+                status["used"] == expected_used
+                and status["remaining"] == 0
+                and status["reached"] is True,
+                "Wrong reached-limit status",
+            )
     print("Smoke checks passed for the requested scenario.")
 
 

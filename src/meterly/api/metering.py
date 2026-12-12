@@ -1,14 +1,12 @@
-from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Query, Response
 
-from meterly.api.dependencies import SessionDependency, WorkspaceDependency
+from meterly.api.dependencies import ClockDependency, SessionDependency, WorkspaceDependency
 from meterly.errors import REQUEST_ID_HEADER, error_responses
 from meterly.schemas import EventAccepted, EventInput, EventReplay, EventResult, Usage, UsageQuery
 from meterly.services import metering
 
-ClockDependency = Annotated[datetime, Depends(metering.utc_now)]
 router = APIRouter(prefix="/v1", tags=["Metering"])
 
 
