@@ -1,7 +1,7 @@
 # Meterly — MVP User Stories
 
 **Owner:** Valentina Domozhakova  
-**Version:** CP2 alignment · 2026-11-30 (CP1 snapshot preserved at `cp1`)
+**Version:** CP3. The original stories are in `cp1`.
 **Status:** US-001–006 implemented. See traceability for verification evidence.
 
 ## Shared terminology and Definition of Done
@@ -13,7 +13,7 @@
 - **Reporting period:** a UTC calendar month: `[first day 00:00 UTC, first day of next month 00:00 UTC)`.
 - **Access:** the API uses workspace-scoped credentials. "Operator" and "integrating application" describe user activities, not separate permission roles in the MVP.
 
-All six stories are **Must-have / MVP**, owned and implemented by **Valentina Domozhakova**. A story is **Done** when its acceptance criteria pass, relevant negative/security cases are covered, and the implementation, tests and API documentation are linked to the corresponding requirements. Components, operation IDs and tests are mapped in [traceability.md](traceability.md). AT IDs identify acceptance scenarios and their current evidence status. The CP2 snapshot uses seeded customers and meters. The current API also supports registration in an existing workspace.
+All six stories are required for the MVP. A story is done when its acceptance criteria pass and the relevant error and access cases have evidence. See the [test mapping](traceability.md) and the [acceptance procedure](../acceptance/psi.md).
 
 ## US-001 — Set up the metering context
 
@@ -36,7 +36,7 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 - **AC-003:** Given credentials for workspace B and a customer ID existing only in A, when B requests or attempts to modify that customer, then a 404 is returned without exposing or changing A's data. Overlapping local IDs resolve to B's own record.
 
 **Test data:** Workspaces A/B; customer `c1`; meter `requests`; repeated meter code.  
-**Backlog / evidence plan:** B-001, B-002; AT-001/AT-002; API contract and test links added in CP2–CP3.
+**Backlog and checks** · B-001, B-002 · AT-001, AT-002
 
 ## US-002 — Record a usage event
 
@@ -60,7 +60,7 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 - **AC-007:** Given a new event ID, when its normalized timestamp is outside the current UTC month or more than 60 seconds ahead of captured server time, then it is rejected and usage is unchanged. The allowance cannot cross a month boundary. An identical already accepted ID remains replayable after month end; the design skew value awaits supervisor confirmation.
 
 **Test data:** `e1`, quantities 3/0/-1, foreign customer/meter, previous-month timestamp.  
-**Backlog / evidence plan:** B-003, B-004; AT-003/AT-004; API contract and test links added in CP2–CP3.
+**Backlog and checks** · B-003, B-004 · AT-003, AT-004
 
 ## US-003 — Retry without double-counting
 
@@ -83,7 +83,7 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 - **AC-010:** Given two concurrent requests with the same workspace/event ID and payload, when both finish, then no more than one new event is stored and the total increases only once.
 
 **Test data:** Identical retry, changed-payload retry and concurrent same-ID requests.  
-**Backlog / evidence plan:** B-005; AT-005/AT-006; local race/constraint evidence is linked in traceability.md; the full NFR workload follows at CP3.
+**Backlog and checks** · B-005 · AT-005, AT-006. The larger replay workload is planned for CP4.
 
 ## US-004 — Inspect usage and its breakdown
 
@@ -106,7 +106,7 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 - **AC-013:** Given credentials for B, when its caller queries an ID existing only in A, then a 404 discloses no A data. Overlapping customer/meter IDs return only B's usage and breakdown.
 
 **Test data:** Two unique events, one retry, second customer/meter, and controlled month-boundary fixture.  
-**Backlog / evidence plan:** B-006; AT-007/AT-008; API contract and tests added in CP2–CP3.
+**Backlog and checks** · B-006 · AT-007, AT-008
 
 ## US-005 — Configure a monthly quota
 
@@ -129,7 +129,7 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 - **AC-016:** Given a negative/non-integer limit or a foreign customer identifier, when quota configuration is attempted, then the request is rejected and any previous limit is unchanged.
 
 **Test data:** Limits 10/20/-1, non-integer input and foreign customer. Zero is valid and means no usage allowance.  
-**Backlog / evidence plan:** B-007; AT-009/AT-010; API contract and tests added in CP2–CP3.
+**Backlog and checks** · B-007 · AT-009, AT-010
 
 ## US-006 — Check quota status
 
@@ -153,7 +153,7 @@ All six stories are **Must-have / MVP**, owned and implemented by **Valentina Do
 - **AC-020:** Given no configured limit, when status is requested, then `not_configured` is returned and no default limit is invented.
 
 **Test data:** Limit 10; used 8/10/13; missing quota. Also test the zero-limit case against R-07.  
-**Backlog / evidence plan:** B-008; AT-011/AT-012; API contract and tests added in CP2–CP3.
+**Backlog and checks** · B-008 · AT-011, AT-012
 
 ## Business requirement coverage
 

@@ -1,8 +1,8 @@
 # Meterly — Product Brief
 
 **Owner:** Valentina Domozhakova  
-**Version:** CP2 alignment · 2026-11-30 (CP1 snapshot preserved at `cp1`)<br>
-**Status:** CP1 baseline preserved; CP2 rule clarification pending supervisor confirmation
+**Version:** CP3. The original brief is in `cp1`.<br>
+**Status:** MVP implemented. See the quality report for verified results.
 
 ## 1. Product overview
 
@@ -10,7 +10,7 @@
 
 A SaaS product may start by incrementing a counter whenever someone makes an API request or runs a processing job. As the product grows, that number also determines plan limits, customer-facing usage reports, and potentially future invoices. Meterly brings the relevant accounting rules into one dedicated service instead of spreading them across the application.
 
-Meterly focuses on **metering, not billing**: it measures consumption and reports quota status, but does not calculate invoices, manage subscriptions, or process payments.
+Meterly measures consumption and reports quota status. Invoices, subscriptions and payments are outside its scope.
 
 - **Target segment:** technical founders and small engineering teams building multi-tenant B2B SaaS with measurable consumption, such as API calls, document-processing jobs, or compute units.
 - **Primary user:** a developer integrating the Meterly API.
@@ -23,8 +23,6 @@ For a simple product, a database counter may be entirely sufficient. The challen
 
 Consider a SaaS application that processes documents for business clients. A customer has an allowance of 100 processing jobs per month. Every completed job should contribute to the total exactly once, even if the application retries sending the event after a timeout. The operator should be able to explain the total, and the application should be able to check whether the allowance has been reached.
 
-**Meterly addresses the complexity around reliable usage accounting, rather than the basic act of incrementing a counter.**
-
 ## 3. Existing alternatives
 
 SaaS teams already have good options for usage tracking. Meterly targets the space between a simple in-house implementation and a broader monetization platform.
@@ -35,31 +33,17 @@ A team can increment a database field on each API call, save job records, or sub
 
 As requirements grow, the team must also maintain retry-safe updates, concurrency handling, tenant isolation, monthly aggregation, and enough event history to investigate disputed totals. None of these problems is impossible to solve in-house; the trade-off is the engineering effort and responsibility for keeping the rules consistent.
 
-**Meterly's opportunity:** provide these accounting behaviors as one reusable service when a simple counter is no longer enough.
-
 ### 3.2. Stripe Billing and Metronome
 
-Stripe already supports usage-based billing, not just payment collection. Its tools can ingest usage, aggregate consumption, apply pricing, and generate invoices. For new usage-based integrations, Stripe now recommends **Metronome**, which includes real-time usage tracking and support for more advanced pricing and credit models. Existing Billing Meters integrations remain supported.
-
-This is a strong option when a SaaS team wants to manage metering and monetization together. Meterly should not claim that Stripe lacks event metering or that a separate metering engine is always necessary.
-
-**Meterly's opportunity:** serve teams that want a straightforward, application-facing usage record and quota status without taking on invoicing, pricing, or payment workflows.
-
-**Source:** [Stripe's usage-based billing documentation](https://docs.stripe.com/billing/subscriptions/usage-based).
+Stripe's usage-based tools can collect usage, apply pricing and generate invoices. Metronome also supports credits and more detailed pricing rules. These tools fit teams that want to manage usage and billing together. [Stripe's usage-based billing documentation](https://docs.stripe.com/billing/subscriptions/usage-based)
 
 ### 3.3. Lago
 
 [Lago](https://getlago.com/platform/usage-metering) combines usage-event ingestion and billable-metric aggregation with subscriptions, usage-based charges, prepaid credits, and invoicing. Its broader feature set makes sense for SaaS companies that need to turn usage into revenue through more sophisticated billing workflows.
 
-Those capabilities are a strength if monetization is the main task. For a product that only needs accurate usage totals and a monthly allowance, however, the full billing workflow may not be necessary.
-
-**Meterly's opportunity:** concentrate on the counting and quota layer, leaving payments and subscription management to specialized systems.
-
 ### 3.4. OpenMeter
 
-[OpenMeter](https://openmeter.io/docs/metering/overview) is the closest direct alternative. It already provides event-based metering, deduplication, usage aggregation, and customer attribution. Its [entitlements](https://openmeter.io/docs/billing/entitlements/overview) support usage limits and allowances. These features are not unique to Meterly.
-
-OpenMeter is a useful benchmark for the architecture and API behavior of a dedicated metering service. Meterly's proposed distinction is **scope**, not an unproven claim of better performance: a smaller, deliberately opinionated MVP with integer usage events, transparent monthly totals, safe retries, and advisory quota responses.
+OpenMeter tracks events, handles duplicates and supports usage allowances. It is the closest comparison for Meterly's API. Meterly's coursework MVP focuses on integer usage events, monthly totals, safe retries and advisory quotas. [OpenMeter metering](https://openmeter.io/docs/metering/overview) · [Entitlements](https://openmeter.io/docs/billing/entitlements/overview)
 
 ### Comparison and positioning
 
@@ -70,13 +54,9 @@ OpenMeter is a useful benchmark for the architecture and API behavior of a dedic
 | Lago               | Complete usage-based billing workflows              | A smaller metering-only scope                                                         |
 | OpenMeter          | Mature metering and entitlements                    | A focused implementation with explicit, limited business rules                        |
 
-**Meterly is not another all-in-one billing platform. Its purpose is to make usage accounting predictable and understandable while leaving commercial billing decisions to the SaaS product and its chosen billing provider.**
-
 ## 4. Value proposition and workflow
 
 Meterly gives developers a single way to **record usage, prevent double counting, inspect totals, and check quotas**. The application sends events with stable identifiers; Meterly stores unique accepted events and aggregates them by customer, meter, and month. Operators can inspect the events behind a total, while the application can request a quota snapshot before deciding what to do next.
-
-This is a deliberately narrow product: an understandable API and well-defined accounting rules matter more to the MVP than advanced billing features or a large dashboard.
 
 ## 5. Problem validation
 
@@ -116,8 +96,8 @@ The metrics below define what the product must demonstrate. They are success tar
 - **R-03 — Quantity:** each event contributes a positive integer amount to one customer and one meter.
 - **R-04 — Period:** usage is aggregated into UTC calendar months, with inclusive start and exclusive end.
 - **R-05 — Event time:** new events must be in the server's current UTC month and no more than 60 seconds ahead of captured server time; this allowance never crosses the UTC month boundary. An identical accepted event may be replayed after month end. Historical corrections are excluded. The 60-second design value is pending supervisor confirmation (see architecture, section 8).
-- **R-06 — Meter:** a meter has one usage unit, which cannot change after events are recorded.
-- **R-07 — Quota:** one active integer monthly limit per workspace/customer/meter; updates take effect immediately. `remaining = max(0, limit - used)`; `reached = (used >= limit)`. A missing quota returns `not_configured`, and a zero limit permits no usage. Quota status is an advisory snapshot, not an atomic reservation.
+- **R-06 — Meter:** the unit is set when the meter is created and stays fixed in the MVP.
+- **R-07 — Quota:** each workspace, customer and meter pair has one active integer limit. Updates apply immediately. `remaining = max(0, limit - used)` and `reached = (used >= limit)`. A missing quota returns `not_configured`. A limit of zero is reached even with no usage. The host application decides how to use the status.
 - **R-08 — Billing boundary:** Meterly records consumption; it does not determine invoice amounts or collect payments.
 
 ## 9. Risk register
@@ -132,16 +112,16 @@ The metrics below define what the product must demonstrate. They are success tar
 | **RK-04** | Usage totals are incorrect at monthly boundaries | Medium | High | Valentina Domozhakova | Use explicit UTC periods and boundary-case tests |
 | **RK-05** | Customer usage data is exposed across workspaces | Medium | High | Valentina Domozhakova | Enforce tenant isolation and test unauthorized access |
 
-## 10. CP1 deliverables and next steps
+## 10. Requirements and verification
 
-CP1 covers the problem, users, alternatives, value proposition, MVP boundaries, business requirements, and risks. The detailed requirements are maintained separately to avoid duplication:
+The following documents cover the detailed requirements and test results.
 
 - [User Story Map](../requirements/usm.md) — user journey and release slices.
 - [User Stories](../requirements/stories.md) — functional requirements and acceptance criteria.
 - [Non-Functional Requirements](../requirements/nfr.md) — measurable targets and test plans.
 - [Product Backlog](../requirements/backlog.md) — prioritized work with estimates and individual ownership.
 
-CP2 will define the architecture and API contracts and deliver a runnable technical skeleton. CP3 will implement and test the MVP; CP4 will provide final acceptance and operational evidence.
+The MVP was verified in CI and on a test stack. The [quality report](../quality/report.md) lists the results and the remaining work for CP4.
 
 ## Sources
 

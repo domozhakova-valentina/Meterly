@@ -1,9 +1,8 @@
 openapi: 3.1.0
 info:
   title: Meterly API
-  version: 1.0.0-design.1
-  description: Proposed complete MVP contract. x-planned-checkpoint denotes intended
-    implementation, not current availability. All domain requests require a workspace
+  version: 0.1.0
+  description: Meterly MVP API. x-introduced-checkpoint records when each operation was implemented. All domain requests require a workspace
     API key; IDs are workspace-local. JSON input max 16 KiB, strict integers (no strings,
     booleans or fractional values), no unknown fields. The service has no billing
     or hard enforcement. Example timestamps are illustrative.
@@ -27,7 +26,7 @@ paths:
       description: Create a workspace-local customer. Duplicate IDs are conflicts.
       x-user-stories:
       - US-001
-      x-planned-checkpoint: CP3
+      x-introduced-checkpoint: CP3
       responses:
         '201':
           description: Customer created.
@@ -88,7 +87,7 @@ paths:
       description: ''
       x-user-stories:
       - US-001
-      x-planned-checkpoint: CP3
+      x-introduced-checkpoint: CP3
       responses:
         '200':
           description: Customer found.
@@ -129,7 +128,7 @@ paths:
       description: Meter unit is immutable in MVP. Duplicate code is a conflict.
       x-user-stories:
       - US-001
-      x-planned-checkpoint: CP3
+      x-introduced-checkpoint: CP3
       responses:
         '201':
           description: Meter created.
@@ -192,7 +191,7 @@ paths:
       description: ''
       x-user-stories:
       - US-001
-      x-planned-checkpoint: CP3
+      x-introduced-checkpoint: CP3
       responses:
         '200':
           description: Meter found.
@@ -239,7 +238,7 @@ paths:
       x-user-stories:
       - US-002
       - US-003
-      x-planned-checkpoint: CP2
+      x-introduced-checkpoint: CP2
       responses:
         '201':
           description: New event committed.
@@ -347,7 +346,7 @@ paths:
         by timestamp then event_id. No pagination or truncation in MVP.
       x-user-stories:
       - US-004
-      x-planned-checkpoint: CP2
+      x-introduced-checkpoint: CP2
       responses:
         '200':
           description: Usage snapshot; empty matching set returns zero and an empty
@@ -411,7 +410,7 @@ paths:
         update wins. Changes take effect immediately; no historical quota versions.
       x-user-stories:
       - US-005
-      x-planned-checkpoint: CP3
+      x-introduced-checkpoint: CP3
       responses:
         '200':
           description: Quota stored or replaced.
@@ -471,7 +470,7 @@ paths:
         missing quota from missing entity.
       x-user-stories:
       - US-005
-      x-planned-checkpoint: CP3
+      x-introduced-checkpoint: CP3
       responses:
         '200':
           description: Configured limit.
@@ -535,7 +534,7 @@ paths:
         Advisory only: never reserves capacity or blocks ingestion.'
       x-user-stories:
       - US-006
-      x-planned-checkpoint: CP3
+      x-introduced-checkpoint: CP3
       responses:
         '200':
           description: Quota snapshot. No limit is not an unlimited allowance.
@@ -600,7 +599,7 @@ paths:
       tags:
       - Operations
       security: []
-      x-planned-checkpoint: CP2
+      x-introduced-checkpoint: CP2
       responses:
         '200':
           description: Process alive.
@@ -625,7 +624,7 @@ paths:
       tags:
       - Operations
       security: []
-      x-planned-checkpoint: CP2
+      x-introduced-checkpoint: CP2
       responses:
         '200':
           description: Database reachable and migrations compatible.

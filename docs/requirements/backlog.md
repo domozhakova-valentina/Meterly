@@ -1,8 +1,8 @@
 # Meterly — MVP Backlog and Delivery Plan
 
 **Owner:** Valentina Domozhakova  
-**Version:** CP2 alignment · 2026-11-30 (CP1 snapshot preserved at `cp1`)
-**Status:** CP2 implementation and local checks complete; CI/submission pending<br>
+**Version:** CP3. The original backlog is in `cp1`.
+**Status:** MVP and test deployment verified. Full load, recovery and release acceptance fall under CP4.<br>
 **Project format:** Individual project; all tasks are owned by Valentina Domozhakova.
 
 **Priorities:** **Must** = required for the agreed MVP or course quality gates; **Could** = optional and not required for acceptance. Estimates are indicative **ideal working days**, not calendar deadlines.
@@ -26,9 +26,7 @@
 
 ## Delivery sequence
 
-- **CP1 — Requirements:** Complete the Product Brief, User Story Map, User Stories, NFR register and this backlog. No implementation is claimed at this checkpoint.
-- **CP2 — Architecture and skeleton:** Deliver B-001, seeded persistence/provisioning in B-002, B-003/B-009/B-010 and an initial B-004–B-006 ingestion/retry/usage slice. Demonstrate a request → business logic → persistence → response path and a functioning initial CI pipeline. The local slice and CI definition exist; hosted CI and CP2 acceptance are still pending.
-- **CP3 — MVP and quality:** Complete the remaining Must-have functionality in B-004–B-008, automated checks and CD in B-011. Demonstrate both end-to-end scenarios and an error case.
-- **CP4 — Release readiness:** Complete B-012/B-013, acceptance and NFR evidence, recovery/rollback verification, and the release package.
-
-The optional UI (B-014) does not replace backend functionality, automated tests or deployment requirements. Task estimates and implementation choices may be refined during CP2 without changing the agreed MVP outcomes.
+- **CP1 — Requirements.** The baseline is in tag `cp1`.
+- **CP2 — Architecture and skeleton.** Delivered the architecture, API contract and working ingestion, retry and usage with seeded data. See the [CP2 record](../../README.md#cp2-submission-record).
+- **CP3 — MVP and quality.** Registry APIs and quotas are implemented. The automated checks and test deployment passed. The [quality report](../quality/report.md) records the unfinished measurement work in B-011. See the [demo](../defense/cp3.md) for both MVP flows.
+- **CP4 — Release readiness.** Finish B-012 and B-013, including the timed sample, load and recovery measurements, rollback and the release package. B-014 is optional.

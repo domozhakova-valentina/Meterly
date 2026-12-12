@@ -8,7 +8,7 @@
         <mxCell id="2" value="D-02 · Containers and modules" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=27;fontColor=#203B57;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="32" y="22" width="1056" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="3" value="CP2 review  /  01 Dec 2026" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="3" value="CP3 review  /  13 Dec 2026" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="32" y="57" width="1056" height="20" as="geometry" />
         </mxCell>
         <mxCell id="4" style="edgeStyle=none;rounded=0;html=0;endArrow=none;endFill=1;strokeColor=#9AAEBF;strokeWidth=1.7;dashed=0;" edge="1" parent="1">
@@ -68,7 +68,7 @@
         <mxCell id="19" value="C-02 · Registry" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#203B57;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="118" y="350" width="270" height="25" as="geometry" />
         </mxCell>
-        <mxCell id="20" value="Seed now; registry API at CP3" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="20" value="Customer and meter API" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="118" y="378" width="270" height="40" as="geometry" />
         </mxCell>
         <mxCell id="21" style="edgeStyle=none;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677D;strokeWidth=1.7;dashed=0;" edge="1" parent="1">
@@ -110,7 +110,7 @@
         <mxCell id="29" value="C-04 · Quotas" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#203B57;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="732" y="350" width="270" height="25" as="geometry" />
         </mxCell>
-        <mxCell id="30" value="CP3: limits and status" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="30" value="Monthly limits and status" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="732" y="378" width="270" height="40" as="geometry" />
         </mxCell>
         <mxCell id="31" style="edgeStyle=none;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677D;strokeWidth=1.7;dashed=0;" edge="1" parent="1">

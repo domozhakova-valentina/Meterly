@@ -1,66 +1,46 @@
 # Meterly
 
-A usage metering API for small B2B SaaS applications. It records consumption once, even when
-a client retries, and returns monthly totals with the events behind them.
-
-Meterly counts usage, not money. Billing and payments are outside the project.
-The MVP API supports customer and meter registration, accurate usage accounting and advisory monthly quotas.
+A usage metering API for small B2B SaaS applications. Register a customer and meter, send usage
+events and read the monthly total with the events behind it. Retrying an event with the same ID
+and payload counts it once. The API also reports how much of a monthly quota is left. Billing
+and payments are outside the project.
 
 ## Project and checkpoints
 
-Individual coursework, HSE University, Research and Development Seminar — Industrial Programming.
-**Developer:** Valentina Domozhakova. Responsible for requirements, architecture, implementation,
-tests, documentation and delivery. The implementation is AI-assisted and requires owner review.
+Individual coursework for the HSE University Research and Development Seminar in Industrial Programming.
+Valentina Domozhakova owns the design, implementation, tests, documentation and delivery. The work is
+AI-assisted.
 
 | Checkpoint | Tag | Commit | Status |
 |---|---|---|---|
 | CP1 — Requirements | `cp1` | `28dd973533e10420ae1407c3bf4f5642084d42e4` | Completed |
-| CP2 — Architecture and skeleton | Not created | [Submission record](#cp2-submission-record) | Package prepared; hosted CI and supervisor decision not recorded |
-| CP3 — MVP and quality | — | [CI evidence](#cp3-ci-evidence) | MVP API implemented; hosted CI passed; test deployment pending |
+| CP2 — Architecture and skeleton | — | [Historical record](#cp2-submission-record) | Local results recorded for the CP2 build. |
+| CP3 — MVP and quality | — | [Delivery evidence](#cp3-delivery-evidence) | MVP, CI and test deployment verified. Submission tag pending. |
 | CP4 — Release candidate | — | — | Planned |
-
-CP1 contains the brief, stories, USM, NFRs and backlog. CP2 adds architecture/ADRs, OpenAPI,
-PostgreSQL migrations, the event/usage API, Docker Compose, tests and a CI workflow.
-CP2 work is recorded on `feat/cp2-foundation`. CP3 work is on `feat/cp3-mvp`.
 
 ## CP2 submission record
 
-**Submission key:** `SUBMISSION_KEY`
+CP2 introduced the architecture, OpenAPI specification, PostgreSQL schema, workspace authentication
+and the first working ingestion and usage flow. At commit `4151579d73a7a4531474b72a1e6af8cde31bdbef`,
+70 tests passed locally. Line coverage was 91.99% for the application and 97.10% for the services.
+The CP2 package was prepared on 1 December 2026. The CP2 tag and course decision are unrecorded.
+[CP2 results](docs/quality/cp2-results.json) · [JUnit](docs/quality/cp2-junit.xml) · [CP2 demo](docs/defense/cp2.md)
 
-Owner: Valentina Domozhakova. Package date: 2026-12-01.
-Implementation/test commit: `4151579d73a7a4531474b72a1e6af8cde31bdbef`.
-The submission key identifies the final submitted package; it does not replace this measured
-implementation revision or imply checkpoint acceptance.
+## CP3 delivery evidence
+
+CP3 adds the customer and meter API, monthly quotas, stronger CI checks and automated delivery
+to `meterly-test`. The verified build passed 85 tests. On 13 December 2026 (Hong Kong time),
+the deployment job ran the published image and passed readiness and the full smoke test.
 
 | Item | Recorded result |
 |---|---|
-| Scope | Four CP2 operations: health, readiness, recordEvent, getUsage |
-| Local verification | 70 tests passed; Ruff, Mypy, wheel and Docker builds passed |
-| Coverage | 91.99% application lines; 97.10% services lines |
-| Container verification | Source-only build, migrations, repeated seed, HTTP smoke, restart persistence and DB outage passed |
-| Evidence | [Machine-readable results](docs/quality/cp2-results.json), [test strategy](docs/quality/test-strategy.md), [traceability](docs/requirements/traceability.md) |
-| CI | [Workflow included](.github/workflows/ci.yml); no hosted runs for the work branch as checked on 2026-12-01 |
-| Review | Local self-review completed; no owner/supervisor approval recorded |
-| Submission tag | Not created; the existing cp1 tag is preserved |
-| Supervisor decision | Not recorded; open design confirmations remain in architecture section 8 |
+| Deployed source | `46f8d11cb65bafc54bb762cdf8f92c0d1ff7b87d` |
+| CI and image publication | [Successful run on main](https://github.com/domozhakova-valentina/Meterly/actions/runs/48991396858) and [quality reports](https://github.com/domozhakova-valentina/Meterly/actions/runs/48991396858/artifacts/16623987710) |
+| Published image | `ghcr.io/domozhakova-valentina/meterly@sha256:cf2778273ce0083cbfa5de03967e7a3fbb7db9e01389ca72147611817437587d` |
+| Test deployment | [Successful deployment run](https://github.com/domozhakova-valentina/Meterly-deploy/actions/runs/48998610696) and [deployment report](https://github.com/domozhakova-valentina/Meterly-deploy/actions/runs/48998610696/artifacts/16627182075). These links require access to the private deployment repository. |
+| Review package | [Quality report](docs/quality/report.md), [draft acceptance procedure and trial](docs/acceptance/psi.md), [demo plan](docs/defense/cp3.md), [release notes](CHANGELOG.md) |
 
-Changes since CP1: added the architecture with six editable/exported diagrams and three ADRs,
-the full MVP API contract, PostgreSQL schema/migration, workspace authentication, transactional
-ingestion with safe retry, monthly reporting, reproducible provisioning, containers and quality
-checks. Public registry/quota APIs and actual CD belong to CP3.
-
-The documentation package is complete for review. Formal CP2 acceptance still requires a green
-hosted CI run and failing-check demonstration on the submitted version, the review/design
-confirmations, and an immutable submission tag. [Defense scenario](docs/defense/cp2.md).
-
-## CP3 CI evidence
-
-Commit `9eb7010c7326f7ae7dd4c3febd11d2d85fb59e3d` on `feat/cp3-mvp` passed hosted CI.
-See [CI run #1](https://github.com/domozhakova-valentina/Meterly/actions/runs/48985748402),
-the [quality job logs](https://github.com/domozhakova-valentina/Meterly/actions/runs/48985748402/job/150668706367)
-and the [quality reports artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/48985748402/artifacts/16621561697).
-On pushes to `main`, CI publishes the verified image to GHCR and records its digest in
-`published-image.txt` in the quality artifact. Test deployment and the `cp3` tag are pending.
+The first hosted run on the work branch is available as [CI run #1](https://github.com/domozhakova-valentina/Meterly/actions/runs/48985748402).
 
 ## Run locally
 
@@ -73,7 +53,7 @@ Create a local password without replacing an existing `.env`, then start the ser
 
 ```powershell
 python -c "import secrets; from pathlib import Path; p=Path('.env'); p.write_text('POSTGRES_PASSWORD='+secrets.token_hex(32)+'\n') if not p.exists() else None"
-docker compose up --build -d
+docker compose up --build -d --wait
 ```
 
 Compose starts PostgreSQL, runs Alembic migrations, then starts the API.
@@ -89,7 +69,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 Invoke-RestMethod http://127.0.0.1:8000/ready
 ```
 
-Expected statuses: `ok` and `ready`. Swagger: http://127.0.0.1:8000/docs.
+Expect `ok` and `ready`. Open [Swagger](http://127.0.0.1:8000/docs) to call the API interactively.
 Seed creates two workspaces with overlapping `c1/requests` IDs and different keys, plus
 workspace-specific customer/meter pairs for isolation tests. Repeating seed preserves data and
 keys. It does not insert events or rotate credentials.
@@ -99,25 +79,13 @@ Keep that file while reusing the demo database. Select a key and run the demo:
 
 ```powershell
 $env:METERLY_API_KEY = (Get-Content .local/demo-keys.json | ConvertFrom-Json).workspace_a
-python scripts/smoke_api.py
+python scripts/smoke_api.py --full
+Remove-Item Env:METERLY_API_KEY
 ```
 
-The script checks ingestion, retry, conflict, invalid quantity and usage reconciliation.
-Run it against an isolated demo workspace without another producer. Add `--full` to register a fresh
-customer and meter and verify quota status below, at and above the limit.
-
-| Implemented operation | Result |
-|---|---|
-| `GET /health` | Process liveness |
-| `GET /ready` | Database connectivity and Alembic revision |
-| `POST /v1/customers`, `GET /v1/customers/{customer_id}` | Register and read a customer in the authenticated workspace |
-| `POST /v1/meters`, `GET /v1/meters/{meter_code}` | Register and read a meter in the authenticated workspace |
-| `POST /v1/events` | 201 after commit; 200 for an identical retry; 409 for a changed payload |
-| `GET /v1/usage` | Exact monthly total and complete ordered breakdown |
-| `PUT /v1/quotas/{customer_id}/{meter_code}`, `GET /v1/quotas/{customer_id}/{meter_code}` | Store or read an active monthly limit |
-| `GET /v1/quotas/{customer_id}/{meter_code}/status` | Current UTC month's usage and advisory quota status |
-
-Domain endpoints require `X-API-Key`. See [API guide](docs/api/api.md) for fields and errors.
+The smoke script registers a fresh customer and meter, records and retries an event, and checks
+quota status below, at and above the limit. Use a demo workspace. See the [API guide](docs/api/api.md)
+for endpoints and examples.
 
 Stop with `docker compose down` to retain data. For startup failures, inspect:
 
@@ -173,15 +141,10 @@ then `uv run uvicorn meterly.main:create_app --factory --no-access-log`.
 |---|---|
 | [Brief](docs/product/brief.md), [USM](docs/requirements/usm.md), [stories](docs/requirements/stories.md) | Problem, two MVP journeys and acceptance criteria |
 | [NFRs](docs/requirements/nfr.md), [backlog](docs/requirements/backlog.md) | Quality targets, methods and delivery plan |
-| [Architecture](docs/architecture/architecture.md), [ADR-001](docs/adr/ADR-001-modular-monolith.md), [ADR-002](docs/adr/ADR-002-postgresql.md), [ADR-003](docs/adr/ADR-003-rest.md) | Diagrams, model, transactions and decisions |
+| [Architecture and decision records](docs/architecture/architecture.md) | Diagrams, data model and transactions |
 | [OpenAPI](api/openapi.yaml), [API guide](docs/api/api.md) | Full MVP contract and implemented subset |
 | [Traceability](docs/requirements/traceability.md) | Requirements, tests and evidence status |
-| [Test strategy](docs/quality/test-strategy.md) | Commands, coverage baseline and known verification limits |
-| [CI](.github/workflows/ci.yml), [CD plan](deploy/cd-plan.md) | Checks, planned delivery and rollback |
-| [CP2 results](docs/quality/cp2-results.json), [defense scenario](docs/defense/cp2.md) | Measured evidence and the 5/3/2-minute demonstration |
-
-The submission record above is the single place for the submission key and readiness status.
-Keep its measured source revision and evidence when assigning the final submission key/tag.
-
-Production deployment, final load tests and backup/restore acceptance belong to later checkpoints
-than the CP2 submission recorded above.
+| [Backlog](docs/requirements/backlog.md) | Work by checkpoint |
+| [Test strategy](docs/quality/test-strategy.md), [quality report](docs/quality/report.md) | Test commands, hosted results and planned measurements |
+| [CI](.github/workflows/ci.yml), [test deployment](deploy/cd-plan.md) | Build, checks, publication and delivery to the test stack |
+| [Acceptance procedure](docs/acceptance/psi.md), [CP3 demo](docs/defense/cp3.md), [release notes](CHANGELOG.md) | Acceptance scenarios, trial results and presentation plan |

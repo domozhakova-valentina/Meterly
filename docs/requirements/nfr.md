@@ -1,15 +1,15 @@
 # Meterly — Non-Functional Requirements
 
 **Owner:** Valentina Domozhakova  
-**Version:** CP2 alignment · 2026-11-30 (CP1 snapshot preserved at `cp1`)
-**Status:** Requirements specified; verification planned  
+**Version:** CP3. The original register is in `cp1`.
+**Status:** CP3 results and missing measurements are in the [quality report](../quality/report.md).<br>
 **Scope:** MVP backend, persistent storage and development/delivery workflow
 
-This register defines **testable targets**, not achieved measurements. The proposed benchmark thresholds and test environment will be confirmed during CP2; evidence and actual values will be recorded during CP3–CP4. All NFRs have priority **Must** and are owned by Valentina Domozhakova. Components, diagrams, ADRs and evidence status are mapped in [traceability.md](traceability.md). Open confirmations are recorded in [architecture section 8](../architecture/architecture.md#repository-reconciliation-and-open-decisions).
+These are the required targets for the project. Measured results are listed separately in the [quality report](../quality/report.md). The [traceability matrix](traceability.md) links the targets to components and tests. See [open decisions](../architecture/architecture.md#open-decisions) for assumptions that still need confirmation.
 
 ## Proposed performance-test environment
 
-A Linux host with **2 vCPU and 4 GiB RAM**, running the API and PostgreSQL in containers. Test dataset: **100 workspaces × 10 customers × 2 meters**, with **100,000 unique usage events**, initially 50 per customer/meter combination. Warm up for **2 minutes**, then run **10 minutes** at **10 requests/second**. Proposed mix: **50% ingestion / 30% usage / 20% quota**, pending supervisor confirmation; the full mix needs CP3 quota endpoints. CP2 partial measurements must identify their different mix. Record database state, cache conditions, software versions and host resources. These figures are design targets, not measured production capacity.
+Run the API and PostgreSQL on a Linux host with **2 vCPU and 4 GiB RAM**. Prepare **100 workspaces × 10 customers × 2 meters** and **100,000 unique events**, initially 50 per customer and meter. Warm up for **2 minutes**, then run for **10 minutes** at **10 requests per second**. The proposed mix is **50% ingestion, 30% usage reads and 20% quota status reads**. Confirm the setup with the supervisor and record the dataset, software versions and actual resource limits.
 
 ## Requirements register
 
@@ -31,7 +31,7 @@ A Linux host with **2 vCPU and 4 GiB RAM**, running the API and PostgreSQL in co
 |---|---|
 | **CP1** | NFR IDs, rationale, targets, conditions and test plans specified; measurements not yet performed |
 | **CP2** | Confirm target values, clock-skew behavior and test environment; map NFRs to architecture components/ADRs and planned tests |
-| **CP3** | Run automated tests, CI quality gates and initial load/security checks; retain reports tied to the submitted commit |
+| **CP3** | Run the automated tests, CI gates and security scans. Record the results and the plan for checks that need the full test environment. |
 | **CP4** | Record actual results, raw measurements, environment details, PASS/FAIL status and backup/restore evidence |
 
 **Design notes:** Credential handling and local network boundaries are defined in architecture section 7; backup policy is in the CD plan. Any public exposure requires TLS. AI-specific quality, cost and fallback targets are not applicable because the service has no AI/ML component. Current local evidence and pending measurements are in traceability.md; proposed targets still require supervisor confirmation.

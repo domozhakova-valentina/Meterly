@@ -1,6 +1,6 @@
 # ADR-001 — Modular monolith
 
-**Status:** Implemented; supervisor review pending · **Version:** CP2 review · **Date:** 2026-12-01 · **Owner:** Valentina Domozhakova
+**Status:** Implemented · **Decision date:** 2026-12-01 · **Owner:** Valentina Domozhakova
 
 ## Context and drivers
 
@@ -20,4 +20,4 @@ Use one FastAPI application organized around Registry, Metering and Quotas, with
 
 ## Consequences and reconsideration
 
-One deployable artifact simplifies local execution, CI and transactions. A process failure affects all modules; the whole application scales together. Revisit module extraction only if measured load or independent release needs cannot be addressed by query optimization or replicating the application. No service split is required merely to demonstrate distributed-system concepts.
+One deployable image makes local setup and CI easier. A process failure affects all modules, and they scale together. Revisit the design if measurements show a need to scale or release one module independently.

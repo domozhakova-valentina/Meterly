@@ -1,30 +1,29 @@
 # Meterly — API Contract and Examples
 
-**Owner:** Valentina Domozhakova · **Version:** CP3 in progress · **Status:** MVP operations implemented.
+**Owner:** Valentina Domozhakova · **Version:** CP3 · **Status:** MVP API verified in CI.
 
-Machine-readable source: [OpenAPI 3.1](../../api/openapi.yaml). The specification defines the full MVP, including CP3 endpoints. Runtime Swagger lists only implemented operations. Shared error descriptions live in OpenAPI components.responses to avoid repeating them for every operation.
-
-The runtime exposes public `GET /health` and `GET /ready`, and authenticated registry, event, usage
-and quota operations. Every response carries `X-Request-ID`. Follow [README](../../README.md) for startup,
-seed and smoke commands.
+The [OpenAPI 3.1 contract](../../api/openapi.yaml) describes the endpoints and response formats.
+Follow the [README](../../README.md#run-locally) to start the service and load demo data.
 
 ## 1. Common rules
 
-Base URL: `http://localhost:8000` (local teaching deployment only). Use `/v1` for all domain endpoints, JSON and `X-API-Key: <provisioned key>`. `GET /health` and `GET /ready` are public and minimal. Each response includes `X-Request-ID`; error bodies have `error`, `message`, `request_id`. Unknown or foreign-only IDs are indistinguishable (404). If an ID also exists in the caller's workspace, it refers to that local entity.
+The local base URL is `http://127.0.0.1:8000`. Send `X-API-Key` with `/v1` requests and use JSON for writes. `GET /health` and `GET /ready` are public. Every response has `X-Request-ID`. Errors also include `error`, `message` and `request_id` in the body. An ID outside the caller's workspace returns the same `404` as an unknown ID. Shared IDs resolve to the caller's own records.
 
-All local IDs are case-sensitive, 1–128 ASCII characters (letters, digits, `.`, `_`, `-`; first character alphanumeric); units max 64. JSON write bodies max 16 KiB; unknown fields and non-integer quantity/limit values are rejected. No batch or delete operations. No explicit per-tenant rate limit in MVP; benchmark load is not an admission quota. Use UTC instants with at most six fractional digits and a timezone offset. New events can be at most 60 seconds ahead and must be in the server's current UTC month; identical accepted IDs may be replayed after month end. For reporting, `month=YYYY-MM` (years 0001–9998, not future) defines a half-open UTC period. No pagination in MVP: the complete breakdown is returned, without truncation. Revisit after performance testing.
+Local IDs are case-sensitive and have 1–128 characters. Start with an ASCII letter or digit. The rest can also contain dots, underscores or hyphens. Meter units follow the same rule with a 64-character limit. JSON request bodies are limited to 16 KiB. Extra fields and non-integer quantities or limits return `422`.
 
-| Operation | Method / path | Story | Status |
-|---|---|---|---|
-| Register / read customer | POST `/v1/customers`; GET `/v1/customers/{customer_id}` | US-001 | Implemented |
-| Register / read meter | POST `/v1/meters`; GET `/v1/meters/{meter_code}` | US-001 | Implemented |
-| Record / retry event | POST `/v1/events` | US-002/003 | Implemented |
-| Monthly usage | GET `/v1/usage?customer_id=c1&meter_code=requests&month=YYYY-MM` | US-004 | Implemented |
-| Set / read quota | PUT / GET `/v1/quotas/{customer_id}/{meter_code}` | US-005 | Implemented |
-| Check quota | GET `/v1/quotas/{customer_id}/{meter_code}/status` | US-006 | Implemented |
-| Liveness / readiness | GET `/health`; GET `/ready` | Operations | Implemented |
+Timestamps require a timezone offset or `Z` and can include up to six fractional digits. New events must fall in the server's current UTC month and can be at most 60 seconds ahead. Identical accepted events can be retried after month end. `month=YYYY-MM` accepts the current and earlier UTC months in years 0001–9998. The report includes the first instant of the month and excludes the first instant of the next month. It returns the full breakdown without pagination.
 
-## 2. CP2 example: ingestion → persistence → usage
+| Operation | Method and path | Story |
+|---|---|---|
+| Register or read a customer | `POST /v1/customers` and `GET /v1/customers/{customer_id}` | US-001 |
+| Register or read a meter | `POST /v1/meters` and `GET /v1/meters/{meter_code}` | US-001 |
+| Record or retry an event | `POST /v1/events` | US-002/003 |
+| Read monthly usage | `GET /v1/usage` with `customer_id`, `meter_code` and `month` | US-004 |
+| Set or read a quota | `PUT` or `GET /v1/quotas/{customer_id}/{meter_code}` | US-005 |
+| Check quota status | `GET /v1/quotas/{customer_id}/{meter_code}/status` | US-006 |
+| Check liveness or readiness | `GET /health` and `GET /ready` | Operations |
+
+## 2. Record an event and check usage
 
 Seed a workspace with `c1` and `requests` (unit `request`). Set the key in the environment rather than committing it. Use a fresh event ID and a current UTC timestamp. Examples below are illustrative; the executable script uses dynamic time and IDs.
 
@@ -91,7 +90,8 @@ After startup and provisioning, run from repository root (PowerShell example):
 
 ```powershell
 $env:METERLY_API_KEY = '<your locally provisioned demo key>'
-python scripts/smoke_api.py
+python scripts/smoke_api.py --full
+Remove-Item Env:METERLY_API_KEY
 ```
 
 The default call sequence checks liveness/readiness, an initial total, new event, replay, changed-payload
