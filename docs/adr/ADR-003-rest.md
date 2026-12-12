@@ -1,6 +1,6 @@
 # ADR-003 — Synchronous REST API
 
-**Status:** Implemented; supervisor review pending · **Version:** CP2 review · **Date:** 2026-12-01 · **Owner:** Valentina Domozhakova
+**Status:** Implemented · **Decision date:** 2026-12-01 · **Owner:** Valentina Domozhakova
 
 ## Context and drivers
 

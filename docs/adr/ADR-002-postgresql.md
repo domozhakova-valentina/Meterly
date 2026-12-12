@@ -1,6 +1,6 @@
 # ADR-002 — PostgreSQL as the source of truth
 
-**Status:** Implemented; supervisor review pending · **Version:** CP2 review · **Date:** 2026-12-01 · **Owner:** Valentina Domozhakova
+**Status:** Implemented · **Decision date:** 2026-12-01 · **Owner:** Valentina Domozhakova
 
 ## Context and drivers
 
@@ -20,4 +20,4 @@ Persist immutable accepted events in PostgreSQL with `(workspace_id, event_id)` 
 
 ## Consequences and reconsideration
 
-Counting has a single auditable source; retries cannot create duplicate rows. Storage grows with events, and large breakdowns may become expensive. Verify performance under NFR-001 before introducing cached or pre-aggregated totals; revisit if the agreed p95 or storage budget cannot be met with the reporting index. Backup/restore is required; a named volume alone is not a backup.
+The saved events explain every total. The primary key stops retries from adding duplicate rows. Storage and breakdowns grow with traffic. Use the NFR-001 load test to decide whether totals need caching. The recovery test is tracked under NFR-004.

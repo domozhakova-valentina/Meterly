@@ -1,14 +1,14 @@
 # Meterly — Architecture
 
 **Owner:** Valentina Domozhakova<br>
-**Version:** CP2 review · 2026-12-01<br>
-**Status:** CP2 API implemented and checked locally; hosted CI and submission pending.
+**Version:** CP3 · 2026-12-13<br>
+**Status:** MVP verified in CI and on the test stack.
 
 ## 1. Overview
 
 Meterly provides a workspace-scoped REST API for recording customer usage, explaining monthly totals and checking quotas. The SaaS operator configures customers, meters and limits; the integrating application submits events and uses quota snapshots to make its own decisions. Meterly does not enforce access to the host application or perform billing.
 
-The MVP is a **modular monolith**: one Python 3.12 / FastAPI application and one PostgreSQL database. Pydantic validates requests, SQLAlchemy manages persistence, and Alembic manages migrations. Synchronous database access and synchronous request handlers are sufficient for the initial load target. There are no workers, brokers, external billing providers or mandatory UI.
+The MVP is a modular monolith with one FastAPI application and one PostgreSQL database. Pydantic validates requests, SQLAlchemy runs database queries and Alembic manages schema changes. Requests run synchronously. The load test will show how this setup performs against the target.
 
 ## 2. System context
 
@@ -27,14 +27,14 @@ The operator configures the metering context and reviews usage; the SaaS applica
 | ID | Component | Responsibility | Requirements |
 |---|---|---|---|
 | C-01 | API and authentication | Validate API key, derive workspace, validate inputs, map errors, assign request ID | All US; NFR-001, 003, 005, 007 |
-| C-02 | Registry | Seeded customers/meters at CP2; public API at CP3 | US-001 |
+| C-02 | Registry | Create and read customers and meters in the caller's workspace | US-001 |
 | C-03 | Metering | Accept unique events, handle replays/conflicts, calculate usage and event breakdown | US-002–004; NFR-002 |
-| C-04 | Quotas (CP3) | Planned limit configuration and status API | US-005–006 |
+| C-04 | Quotas | Store one active limit and report its status for the current UTC month | US-005–006 |
 | C-05 | Persistence | Workspace-scoped queries, transactions, constraints and migrations | NFR-002, 003, 004 |
 | C-06 | PostgreSQL | Durable source of truth for events and configuration | NFR-001, 002, 003, 004, 009 |
-| C-07 | Delivery workflow | Fixed dependencies, container build, CI and reproducible startup | NFR-006, 008, 009 |
+| C-07 | Delivery workflow | Build and check the image, publish it to GHCR and deploy it to `meterly-test` | NFR-006, 008, 009 |
 
-Dependencies flow from API → application services → persistence → PostgreSQL. Quotas may reuse the usage calculation, not the HTTP handler. Keep business rules in services rather than duplicating them in endpoints. Each write owns a short transaction; acknowledge success only after commit. No application in-memory counters or distributed locks are required.
+Requests flow from the API through the service and repository layers to PostgreSQL. Quotas share the event filters used for usage. Business rules live in services. A write reports success after its transaction commits.
 
 ## 4. Database design
 
@@ -70,7 +70,7 @@ Capture the UTC month at the beginning of the business operation. Accept a new e
 
 ### Queries and indexes
 
-Primary keys support exact scoped lookups. Add one reporting index:
+Primary keys support lookups within a workspace. The reporting index is:
 
 ```sql
 CREATE INDEX ix_usage_events_reporting
@@ -81,21 +81,19 @@ The implemented usage query selects events once for the authenticated workspace,
 meter and half-open UTC month interval `[start, end)`, ordered by `occurred_at, event_id`.
 The service builds the complete breakdown and sums integer quantities from those same rows,
 so total and detail describe one statement snapshot. There is no separate counter or pagination.
-The implementation is in `repositories/metering.py` and `services/metering.py`.
+See the [metering repository](../../src/meterly/repositories/metering.py) and [service](../../src/meterly/services/metering.py).
 
-For CP3, quota configuration will upsert one active policy on its composite key. The quota
-status query must read the policy and current usage consistently. PostgreSQL SUM(BIGINT)
-returns NUMERIC; convert it to an exact integer, never a float.
+Setting a quota inserts or updates one row for the workspace, customer and meter. The [quota query](../../src/meterly/repositories/quotas.py) reads the limit and the usage sum in one SQL statement and converts the total to an exact integer.
 
 ### Storage lifecycle
 
-- Apply schema through Alembic migrations. The step-1 implementation is `migrations/versions/0001_initial.py`; an UPDATE/DELETE trigger protects accepted events. This document describes the target design, not migration execution evidence.
+- Alembic applies the [initial migration](../../migrations/versions/0001_initial.py). A database trigger protects accepted events from updates and deletes.
 - Provision two workspaces with overlapping local identifiers and different API keys for isolation tests. Store only key digests in PostgreSQL; generate local test keys at setup time.
-- Seed events using the current test clock; month-boundary fixtures can be inserted directly as previously accepted historical events for read tests.
+- The demo seed creates accounts and registry records. The smoke script sends fresh events. Automated tests insert historical fixtures when checking month boundaries.
 - Retain accepted events for the entire coursework dataset. No retention job or event edit/delete API is included. Review storage growth and full-breakdown response size after load testing; pagination/retention would need a contract change.
 - Persist database data in a named volume. See [Deployment and quality targets](#6-deployment-and-quality-targets) for backup and restore targets.
 
-**Verification:** implemented CP2 cases and planned CP3/NFR work are distinguished in the [traceability matrix](../requirements/traceability.md).
+The [traceability matrix](../requirements/traceability.md) links these rules to the relevant tests.
 
 ## 5. Key workflows
 
@@ -117,9 +115,9 @@ A changed canonical payload produces `409 event_id_conflict`. The original event
 
 ### Usage and quota reads
 
-**Usage (US-004).** Select accepted events for one workspace/customer/meter and UTC calendar month. Return the sum and matching breakdown from one consistent database snapshot (one query or a read-only repeatable-read transaction). An empty matching set returns zero. Historical months can be read, but new historical events cannot be inserted. The initial contract returns the full breakdown without pagination; this is appropriate for the bounded teaching dataset, not a claim of unlimited capacity.
+**Usage (US-004).** The query reads the accepted events for a workspace, customer, meter and UTC calendar month. The service sums those same rows and returns the whole breakdown. An empty period returns zero. Clients can query historical months. New events must use the current UTC month.
 
-**Quota (US-005/006).** Store one active non-negative integer limit per workspace/customer/meter. An update takes effect for the current month immediately. Read the limit and current-month sum in one SQL statement or consistent snapshot. `remaining = max(0, limit - used)` and `reached = used >= limit`. No quota returns `not_configured` and null limit/remaining/reached. This read cannot reserve capacity or prevent concurrent consumption.
+**Quota (US-005/006).** A limit update takes effect immediately. The service returns `remaining = max(0, limit - used)` and `reached = used >= limit`. With no quota, the status is `not_configured` and the limit, remaining and reached fields are `null`. The SaaS application decides how to use the status.
 
 ## 6. Deployment and quality targets
 
@@ -127,13 +125,9 @@ A changed canonical payload produces `409 event_id_conflict`. The original event
 
 [Editable diagram](diagrams/D-03-deployment.drawio)
 
-Docker Compose runs `api` (port 8000, bound to 127.0.0.1) and `db` (internal TCP 5432) on a private network; PostgreSQL uses a named volume. Secrets are supplied via local ignored `.env`/CI secret injection; `.env.example` contains placeholders only. Run migrations before API readiness and provision demo data with a separate command. `/health` tests process liveness; `/ready` checks database connectivity and migration compatibility. Database health uses `pg_isready`.
+Docker Compose publishes the API on `127.0.0.1:8000`. PostgreSQL listens inside the Compose network and uses a named volume. The test stack reads `.env` and the demo keys from the runner's local files. The workflow runs migrations before starting the API. `/health` checks the API process. `/ready` checks database access and the Alembic revision.
 
-Use the CP1 NFR benchmark: 2 vCPU / 4 GiB combined API+DB host, 100 workspaces × 10 customers × 2 meters, 100,000 events, 2 min warm-up, 10 min at 10 req/s. Proposed mix: 50% ingestion, 30% usage, 20% quota; distribute initial events uniformly (50 per combination). Record actual test environment and cache conditions. Targets remain p95 ≤ 500 ms ingestion, ≤ 300 ms reads, < 1% HTTP 5xx, no OOM. These are test targets, not measured results.
-
-Proposed recovery target: daily logical backups to storage outside the database volume, RPO ≤ 24 h (assuming a successful daily backup), test restore ≤ 10 min and no missing records from the captured snapshot. Verify backup freshness and restore a 1,000-event fixture; host/volume loss is not zero-loss. Agree this target with the supervisor before CP2 acceptance. No automatic failover or production SLA is promised.
-
-C-07 is defined in `.github/workflows/ci.yml`: Ruff, Mypy, PostgreSQL tests, coverage, package/image builds, isolated Compose verification and Gitleaks. Local results and coverage are in [test strategy](../quality/test-strategy.md); hosted execution is still pending. The [CD plan](../../deploy/cd-plan.md) describes the CP3 test environment, immutable images, migrations, smoke and rollback.
+The [CI checks](../../.github/workflows/quality.yml) publish the verified image to GHCR. The [deployment workflow and instructions](../../deploy/cd-plan.md) explain how the Windows runner pulls by digest and runs the full smoke test. The load and recovery targets are in the [NFR register](../requirements/nfr.md), with current results in the [quality report](../quality/report.md).
 
 ## 7. Security and failure handling
 
@@ -144,35 +138,17 @@ C-07 is defined in `.github/workflows/ci.yml`: Ruff, Mypy, PostgreSQL tests, cov
 
 ## 8. Implementation scope and decisions
 
-Implement workspace authentication, seeded customer/meter, `POST /v1/events` (new/replay/conflict), `GET /v1/usage` including breakdown, and `/health`, `/ready`. This demonstrates a real request → business rule → PostgreSQL → response path. Customer/meter registration and quota endpoints are fully specified now but may be implemented at CP3. See the [contract](../../api/openapi.yaml) and [API examples](../api/api.md).
+The CP3 API covers all six MVP stories, including registration, event accounting and monthly quotas. See the [contract](../../api/openapi.yaml) and [API examples](../api/api.md).
 
 - [ADR-001 — Modular monolith](../adr/ADR-001-modular-monolith.md)
 - [ADR-002 — PostgreSQL and event ledger](../adr/ADR-002-postgresql.md)
 - [ADR-003 — Synchronous REST](../adr/ADR-003-rest.md)
 - [Traceability matrix](../requirements/traceability.md)
 
-### CP2 requirement clarifications
-
-The design retains BR-001–004, US-001–006 and NFR-001–009. New event time and replay semantics are defined in section 4; quota semantics in section 5. Input limits, identifier formats and response details are in [API contract](../api/api.md). The 60-second skew, proposed benchmark mix and 24-hour recovery point objective require confirmation before submission. The CP1 documents must reflect these decisions. Full breakdowns are intentionally unpaginated for the teaching dataset; no per-tenant rate-limit or production SLA is promised.
-
-The diagrams describe the target implementation. Confirm them against actual code, Compose and test evidence before tagging `cp2`. Each SVG has a matching editable diagrams.net source; update the export when editing its source.
-
-### Repository reconciliation and open decisions
-
-The CP1 snapshot is preserved at `cp1`; its SHA is recorded in README. CP2 uses seeded setup,
-while public registry and quota APIs remain CP3. R-05/AC-007 define the proposed 60-second time
-allowance; AC-003/006/013 distinguish foreign-only IDs from overlapping workspace-local IDs.
-No BR/US/AC/NFR identifiers were removed.
+### Open decisions
 
 | Decision | Current design | Confirmation / evidence |
 |---|---|---|
-| Clock skew | At most 60 seconds ahead, never outside captured UTC month | Pending supervisor confirmation; no approval evidence supplied |
-| Benchmark | 50% ingestion / 30% usage / 20% quota, dataset/resources in section 6 | Pending supervisor confirmation; full mix requires CP3 |
-| Recovery | RPO <=24 h with successful daily external backup; restore <=10 min | Pending supervisor confirmation; no recovery measurement claimed |
-| AI/ML applicability | Not applicable: deterministic integer ledger, exact sums and quota arithmetic; no inference/model dependency | Technical rationale reviewed; supervisor acceptance of N/A not supplied |
-
-The local business slice, test strategy, coverage baseline, CI definition and CD plan are present.
-Before tagging CP2, complete hosted CI (including a failing-check demonstration), a clean-checkout
-container run and the confirmations above. PR #1 was closed at the owner's request; agree the
-individual review procedure with the supervisor. Local self-review is not a recorded exception
-to the coursework's PR/self-review requirement.
+| Clock skew | At most 60 seconds ahead within the current UTC month | Implemented and tested. Supervisor confirmation is unrecorded. |
+| Benchmark | 50% ingestion, 30% usage and 20% quota status | Confirm the full workload and run it before CP4. |
+| Recovery | RPO at most 24 h with a successful daily copy outside the DB volume. Restore within 10 min. | Confirm the targets and measure recovery before CP4. |

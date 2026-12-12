@@ -1,57 +1,31 @@
-# Meterly CD plan
+# Deploy Meterly to the test stack
 
-Owner: Valentina Domozhakova. Version: CP2, 2026-12-01. Status: planned; automatic CD is CP3.
+Owner: Valentina Domozhakova. Version: CP3. Status: verified on `meterly-test`.
 
-## Target and delivery
+## How delivery works
 
-Use an isolated Compose project on a teaching VM or trusted runner, with 2 vCPU / 4 GiB as the
-proposed API+DB budget. No paid cloud or public ingress is required. The owner is Valentina.
-CI must pass on the exact source SHA, then publish the already checked image to an available
-registry with an immutable SHA tag (prefer recording its digest). A deploy job with optional
-manual approval receives credentials only on a trusted branch; untrusted PRs receive none.
+1. On a push to `main`, [GitHub Actions](../.github/workflows/ci.yml) builds, tests and scans the API image. After the checks pass, it publishes that image to GHCR. The job summary and `published-image.txt` in the quality artifact record the digest.
+2. The private [Meterly-deploy repository](https://github.com/domozhakova-valentina/Meterly-deploy) runs the deployment on the Windows workstation that hosts Docker Desktop. The operator starts the job and selects the published digest. The job pulls the image and checks out the Compose files and smoke script from the revision recorded on the image.
+3. The job uses the existing `meterly-test` Compose project. It checks PostgreSQL, runs migrations, starts the API, checks `/ready`, seeds demo records and runs the full smoke test. It records the previous image, the selected and running images, the source revision, status and timestamps. See the [verified run](../README.md#cp3-delivery-evidence).
 
-The deploy record must include source SHA, image digest, timestamp, operator/job, migration head,
-previous image reference, readiness/smoke results and rollback outcome. Publishing/deployment
-credentials and remote backup storage are not yet configured.
+The `meterly-deploy` runner label selects the Windows workstation. Local `.env` and `.local/demo-keys.json` supply the test configuration. Setup and access instructions are in the [deployment repository README](https://github.com/domozhakova-valentina/Meterly-deploy#readme).
 
 ## Deployment procedure
 
-Provide POSTGRES_PASSWORD privately and METERLY_IMAGE as an immutable image reference.
-Keep the named volume; do not run `down --volumes` against the teaching/developer environment.
+1. Start Docker Desktop and the registered runner with `run.cmd` in its installation folder. Wait for `Listening for Jobs`.
+2. Copy the full `ghcr.io/…@sha256:…` reference from the successful Meterly CI run on `main`.
+3. Open [Deploy Meterly test](https://github.com/domozhakova-valentina/Meterly-deploy/actions/workflows/deploy.yml), select **Run workflow** on `main` and enter the reference.
+4. Open the summary and check for `SUCCESS`, matching requested and running images, `Readiness: passed` and `Full smoke: passed`. Download `deployment.txt` from that run's artifact for the delivery record.
 
-```powershell
-docker pull $env:METERLY_IMAGE
-docker compose -p meterly-test -f compose.yaml -f deploy/compose.release.yaml run --rm migrate
-docker compose -p meterly-test -f compose.yaml -f deploy/compose.release.yaml up -d --no-build --wait
-Invoke-RestMethod http://127.0.0.1:8000/ready
-```
-
-The explicit migration command also handles an existing environment with a previously completed
-migration container. Deploy only backward-compatible migrations while an old API may still be running;
-otherwise schedule maintenance. Failed migration/readiness/smoke marks the deployment failed.
-Use separately provisioned demo credentials for smoke, never real customer production data.
-
-New environments require key preparation and the explicit seed command described in README.
-Existing environments retain their keys; deployment must not silently rotate credentials.
-Use `scripts/check_stack.py --image <reference>` to exercise the image in a disposable stack
-before deploying to the persistent teaching environment.
+The test API listens at `http://127.0.0.1:8000` on the runner. Keep its existing database volume and demo keys when updating it. Use a registry account with pull access if the image is private. The release override is [compose.release.yaml](compose.release.yaml).
 
 ## Rollback and recovery
 
-Retain the previous immutable image reference. For compatible migrations set METERLY_IMAGE to
-that reference and rerun `up -d --no-build --wait`, then readiness and smoke. Do not automatically
-run Alembic downgrade: it may destroy accepted events. If compatibility cannot be guaranteed,
-stop writes, restore the pre-migration backup into a separate volume, verify counts/checksums,
-then switch the environment and record the actual loss window. Never overwrite the only backup.
+The rehearsal is planned for CP4. For compatible migrations, use the previous image digest from the deployment report as a new deploy input. Check readiness and smoke, then confirm that the existing usage and limits are still present.
 
-Proposed policy: daily logical backups outside the DB volume, RPO <=24 h after successful backup,
-restore <=10 min with zero missing snapshot records. These targets await supervisor confirmation
-and a measured drill; neither a named volume nor a successful restart proves backup/recovery.
+For an incompatible change, stop writes, restore the pre-change backup into a separate volume and check counts and checksums before switching. Record the time covered by any lost writes. The proposed recovery target is a successful daily backup outside the database volume, at most 24 hours of data loss, and a restore in 10 minutes with every record from the backup present. See [NFR-004](../docs/requirements/nfr.md#requirements-register).
 
 ## Failure diagnosis
 
-Check `docker compose ... ps -a` and `logs migrate api db`. Liveness 200 with readiness 503 means
-the process is alive but database connectivity or schema revision is not ready. Fix credentials,
-DB health or the migration failure before exposing the API. Correlate application failures by
-X-Request-ID and structured logs; do not copy credentials/raw payloads into incident records.
-Dependency-download failures during build are network failures and must fail CI, not be hidden.
+- If `/health` returns `200` and `/ready` returns `503`, check `docker compose -p meterly-test ps -a` and `docker compose -p meterly-test logs db migrate api`. Check database health and the migration result before retrying the job.
+- If a request fails, find its `X-Request-ID` in the API logs and compare the status and operation with the [API guide](../docs/api/api.md#4-errors-and-retry-policy). For an uncertain event write, retry with the same event ID and payload.

@@ -1,8 +1,8 @@
 # Meterly — User Story Map
 
 **Owner:** Valentina Domozhakova  
-**Version:** CP1 (`cp1`)  
-**Status:** MVP map specified; CP2 implements recording/retry/usage with seeded setup<br>
+**Version:** CP3. The original map is in `cp1`.<br>
+**Status:** Both MVP flows are implemented.<br>
 **Actors:** SaaS operator and integrating SaaS application
 
 ## User journey and release slices
@@ -15,7 +15,7 @@ Read the map **left to right** to follow the user journey. Read it **top to bott
 | **Next release (not part of MVP)** | Bulk import; quota change history | Batch ingestion; late-event corrections | Trends and usage exports | Threshold alerts; webhooks |
 | **Outside Meterly's scope** | Subscription and price-plan management | Payment transactions | Invoice generation and financial reconciliation | Automatically blocking requests in the host application |
 
-**MVP cut line:** only US-001 through US-006, in the first row, are required for the coursework MVP. The second and third rows are not commitments. A visual export of this map is available in [`usm.svg`](usm.svg).
+The first row is the agreed MVP. [Visual story map](usm.svg)
 
 ## Two end-to-end scenarios
 
@@ -25,4 +25,4 @@ Read the map **left to right** to follow the user journey. Read it **top to bott
 
 ## Requirements reference
 
-Each MVP story, including its acceptance criteria, is defined in [`stories.md`](stories.md). The tests and implementation work are planned in [`backlog.md`](backlog.md). The map is maintained as editable Markdown; the SVG is its readable export.
+See the [stories and acceptance criteria](stories.md), [test mapping](traceability.md) and [backlog](backlog.md). The Markdown table is the editable source for the SVG.
