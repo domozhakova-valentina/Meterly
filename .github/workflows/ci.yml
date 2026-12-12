@@ -8,102 +8,16 @@ on:
 permissions:
   contents: read
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
   quality:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:17.7-bookworm
-        env:
-          POSTGRES_USER: meterly_test
-          POSTGRES_PASSWORD: ci-test-only
-          POSTGRES_DB: meterly_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U meterly_test -d meterly_test"
-          --health-interval 5s --health-timeout 3s --health-retries 12
-    env:
-      METERLY_TEST_DATABASE_URL: postgresql+psycopg://meterly_test:ci-test-only@127.0.0.1:5432/meterly_test
-      UV_HTTP_TIMEOUT: '180'
-      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
-    steps:
-      - uses: actions/checkout@v4.2.2
-        id: checkout
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v5.6.0
-        with:
-          python-version: '3.12.12'
-      - name: Install fixed tooling and dependencies
-        id: tooling
-        run: |
-          mkdir -p reports
-          python -m pip install uv==0.9.13
-          uv sync --locked
-      - name: Format, lint and types
-        run: |
-          uv run --no-sync ruff format --check .
-          uv run --no-sync ruff check .
-          uv run --no-sync mypy
-      - name: PostgreSQL, contract and unit tests with coverage
-        run: |
-          test -n "$METERLY_TEST_DATABASE_URL"
-          uv run --no-sync pytest --junitxml=reports/junit.xml \
-            --cov=meterly --cov-report=term-missing --cov-report=xml:reports/coverage.xml \
-            --cov-report=json:reports/coverage.json --cov-report=html:reports/htmlcov
-      - name: Enforce 70% application and 80% business logic line coverage
-        run: uv run --no-sync python scripts/check_coverage.py reports/coverage.json | tee reports/coverage-gates.txt
-      - name: Validate the OpenAPI specification
-        if: ${{ !cancelled() && steps.tooling.outcome == 'success' }}
-        run: uvx openapi-spec-validator==0.9.0 api/openapi.yaml 2>&1 | tee reports/openapi-validation.txt
-      - name: Build distributable package
-        run: uv build --out-dir reports/dist
-      - name: Build container
-        id: build
-        run: docker build --progress plain -t "meterly:$GITHUB_SHA" . 2>&1 | tee reports/image-build.log
-      - name: Isolated Compose startup, smoke and persistence
-        run: uv run --no-sync python scripts/check_stack.py --image "meterly:$GITHUB_SHA"
-      - name: Scan Python code with Bandit
-        if: ${{ !cancelled() && steps.tooling.outcome == 'success' }}
-        run: uvx bandit==1.9.4 -r src migrations scripts --severity-level high -f json -o reports/bandit.json
-      - name: Audit locked Python dependencies with Trivy
-        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
-        run: |
-          mkdir -p reports "$RUNNER_TEMP/trivy-cache"
-          docker run --rm \
-            -v "$PWD/uv.lock:/src/uv.lock:ro" -v "$PWD/pyproject.toml:/src/pyproject.toml:ro" \
-            -v "$PWD/reports:/reports" -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
-            "$TRIVY_IMAGE" fs --scanners vuln --include-dev-deps --list-all-pkgs --no-progress \
-            --severity HIGH,CRITICAL --exit-code 1 --format json --output /reports/trivy-dependencies.json /src
-      - name: Scan the built container image with Trivy
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          docker save --output "$RUNNER_TEMP/meterly.tar" "meterly:$GITHUB_SHA"
-          docker run --rm \
-            -v "$RUNNER_TEMP/meterly.tar:/input/meterly.tar:ro" \
-            -v "$PWD/reports:/reports" -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
-            "$TRIVY_IMAGE" image --input /input/meterly.tar --scanners vuln --no-progress \
-            --severity HIGH,CRITICAL --exit-code 1 --format json --output /reports/trivy-image.json
-      - name: Scan Git history for secrets
-        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
-        # Git must trust this runner-owned checkout inside the scanner container.
-        run: |
-          mkdir -p reports
-          docker run --rm -v "$PWD:/repo:ro" -v "$PWD/reports:/reports" -w /repo \
-            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
-            ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact \
-            --report-format json --report-path /reports/gitleaks.json
-      - name: Preserve evidence
-        if: always()
-        uses: actions/upload-artifact@v4.6.2
-        with:
-          name: quality-${{ github.sha }}
-          path: reports/
-          if-no-files-found: warn
+    if: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+    uses: ./.github/workflows/quality.yml
+
+  publish:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/quality.yml
+    with:
+      publish_image: true

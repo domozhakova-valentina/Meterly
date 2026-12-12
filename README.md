@@ -16,12 +16,12 @@ tests, documentation and delivery. The implementation is AI-assisted and require
 |---|---|---|---|
 | CP1 — Requirements | `cp1` | `28dd973533e10420ae1407c3bf4f5642084d42e4` | Completed |
 | CP2 — Architecture and skeleton | Not created | [Submission record](#cp2-submission-record) | Package prepared; hosted CI and supervisor decision not recorded |
-| CP3 — MVP and quality | — | — | MVP API implemented; quality and delivery work in progress |
+| CP3 — MVP and quality | — | [CI evidence](#cp3-ci-evidence) | MVP API implemented; hosted CI passed; test deployment pending |
 | CP4 — Release candidate | — | — | Planned |
 
 CP1 contains the brief, stories, USM, NFRs and backlog. CP2 adds architecture/ADRs, OpenAPI,
 PostgreSQL migrations, the event/usage API, Docker Compose, tests and a CI workflow.
-Work is on `feat/cp2-foundation`; `main` and `cp1` are unchanged.
+CP2 work is recorded on `feat/cp2-foundation`. CP3 work is on `feat/cp3-mvp`.
 
 ## CP2 submission record
 
@@ -52,6 +52,15 @@ checks. Public registry/quota APIs and actual CD belong to CP3.
 The documentation package is complete for review. Formal CP2 acceptance still requires a green
 hosted CI run and failing-check demonstration on the submitted version, the review/design
 confirmations, and an immutable submission tag. [Defense scenario](docs/defense/cp2.md).
+
+## CP3 CI evidence
+
+Commit `9eb7010c7326f7ae7dd4c3febd11d2d85fb59e3d` on `feat/cp3-mvp` passed hosted CI.
+See [CI run #1](https://github.com/domozhakova-valentina/Meterly/actions/runs/48985748402),
+the [quality job logs](https://github.com/domozhakova-valentina/Meterly/actions/runs/48985748402/job/150668706367)
+and the [quality reports artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/48985748402/artifacts/16621561697).
+On pushes to `main`, CI publishes the verified image to GHCR and records its digest in
+`published-image.txt` in the quality artifact. Test deployment and the `cp3` tag are pending.
 
 ## Run locally
 
