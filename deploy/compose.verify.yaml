@@ -1,0 +1,17 @@
+# Used only by scripts/check_stack.py with a disposable project and generated credentials.
+services:
+  api:
+    image: ${METERLY_VERIFY_IMAGE:?Set the image to verify}
+    ports: !override
+      - "127.0.0.1:${METERLY_VERIFY_PORT:?Set a free port}:8000"
+  migrate:
+    image: ${METERLY_VERIFY_IMAGE:?Set the image to verify}
+  seed:
+    image: ${METERLY_VERIFY_IMAGE:?Set the image to verify}
+    volumes: !override
+      - type: bind
+        source: ${METERLY_VERIFY_KEYS:?Set the temporary credentials file}
+        target: /run/meterly/demo-keys.json
+        read_only: true
+        bind:
+          create_host_path: false

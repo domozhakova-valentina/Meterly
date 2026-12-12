@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="D-01 · System context">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" page="1" pageWidth="1000" pageHeight="500" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="D-01 · System context" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=27;fontColor=#203B57;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="32" y="22" width="936" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="CP2 design v2  /  30 Nov 2026" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="32" y="57" width="936" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="4" style="edgeStyle=none;rounded=0;html=0;endArrow=none;endFill=1;strokeColor=#9AAEBF;strokeWidth=1.7;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="32" y="88" as="sourcePoint" />
+            <mxPoint x="968" y="88" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" style="edgeStyle=none;rounded=0;html=0;endArrow=none;endFill=1;strokeColor=#9AAEBF;strokeWidth=1.7;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="32" y="434" as="sourcePoint" />
+            <mxPoint x="968" y="434" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" value="Gray: external actor  •  Blue: Meterly system  •  Arrow: request / response" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="32" y="440" width="936" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="ADR-001, ADR-003  •  NFR-001, NFR-003, NFR-005" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="32" y="465" width="936" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#F1F5F8;strokeColor=#9AAEBF;strokeWidth=1.5;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="75" y="116" width="360" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="SaaS operator" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#203B57;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="83" y="125" width="344" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="Configure customers, meters and quotas&#10;Review usage" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="83" y="153" width="344" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#F1F5F8;strokeColor=#9AAEBF;strokeWidth=1.5;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="565" y="116" width="360" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="SaaS application" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#203B57;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="573" y="125" width="344" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="Submit usage events&#10;Query totals and quota status" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="573" y="153" width="344" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#9AAEBF;strokeWidth=1.5;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="286" width="520" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="System boundary" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="255" y="289" width="490" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#203B57;strokeColor=#203B57;strokeWidth=1.5;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="258" y="317" width="484" height="87" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="Meterly" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#FFFFFF;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="266" y="326" width="468" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="Usage accounting and advisory quota checks" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#DAE7F5;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="266" y="354" width="468" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="19" style="edgeStyle=none;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677D;strokeWidth=1.7;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="255" y="202" as="sourcePoint" />
+            <mxPoint x="390" y="317" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="255" y="242" />
+              <mxPoint x="390" y="242" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" style="edgeStyle=none;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677D;strokeWidth=1.7;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="745" y="202" as="sourcePoint" />
+            <mxPoint x="610" y="317" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="745" y="242" />
+              <mxPoint x="610" y="242" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="21" value="REST / JSON" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="90" y="215" width="165" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="REST / JSON" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#52677D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="745" y="215" width="165" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

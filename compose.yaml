@@ -1,0 +1,67 @@
+name: meterly
+
+x-app: &app
+  image: meterly:local
+  build: .
+  environment:
+    DATABASE_URL: postgresql+psycopg://meterly:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/meterly
+
+services:
+  db:
+    image: postgres:17.7-bookworm
+    environment:
+      POSTGRES_DB: meterly
+      POSTGRES_USER: meterly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meterly -d meterly"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  seed:
+    <<: *app
+    profiles: ["tools"]
+    # Read a host-owned mode-0600 key file; this one-off command has no writable host mount.
+    user: "0:0"
+    command: ["meterly-seed", "--keys-file", "/run/meterly/demo-keys.json"]
+    volumes:
+      - type: bind
+        source: ./.local/demo-keys.json
+        target: /run/meterly/demo-keys.json
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:

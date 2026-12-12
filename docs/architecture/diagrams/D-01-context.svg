@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img">
+  <title>D-01 · System context</title>
+  <rect width="1000" height="500" fill="#FFFFFF" />
+  <text x="32" y="39.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" text-anchor="start" dominant-baseline="central">D-01 · System context</text>
+  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP2 design v2  /  30 Nov 2026</text>
+  <polyline points="32,88 968,88" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polyline points="32,434 968,434" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="32" y="450.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Gray: external actor  •  Blue: Meterly system  •  Arrow: request / response</text>
+  <text x="32" y="475.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">ADR-001, ADR-003  •  NFR-001, NFR-003, NFR-005</text>
+  <rect x="75" y="116" width="360" height="86" rx="10" fill="#F1F5F8" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="255.0" y="137.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">SaaS operator</text>
+  <text x="255.0" y="165.4" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Configure customers, meters and quotas</text>
+  <text x="255.0" y="183.6" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Review usage</text>
+  <rect x="565" y="116" width="360" height="86" rx="10" fill="#F1F5F8" stroke="#9AAEBF" stroke-width="1.5" />
+  <text x="745.0" y="137.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">SaaS application</text>
+  <text x="745.0" y="165.4" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Submit usage events</text>
+  <text x="745.0" y="183.6" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Query totals and quota status</text>
+  <rect x="240" y="286" width="520" height="136" rx="10" fill="#FFFFFF" stroke="#9AAEBF" stroke-width="1.5" stroke-dasharray="7 5" />
+  <text x="255" y="300.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">System boundary</text>
+  <rect x="258" y="317" width="484" height="87" rx="10" fill="#203B57" stroke="#203B57" stroke-width="1.5" />
+  <text x="500.0" y="338.5" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">Meterly</text>
+  <text x="500.0" y="376.0" fill="#DAE7F5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Usage accounting and advisory quota checks</text>
+  <polyline points="255,202 255,242 390,242 390,317" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="390,317 385.84398742012667,309.01704569498645 394.15601257987333,309.01704569498645" fill="#52677D" />
+  <polyline points="745,202 745,242 610,242 610,317" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  <polygon points="610,317 605.8439874201266,309.01704569498645 614.1560125798734,309.01704569498645" fill="#52677D" />
+  <text x="172.5" y="225.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">REST / JSON</text>
+  <text x="827.5" y="225.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">REST / JSON</text>
+</svg>

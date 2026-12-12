@@ -2,7 +2,7 @@
 
 **Owner:** Valentina Domozhakova  
 **Version:** CP1 (`cp1`)  
-**Status:** Requirements specified; implementation planned  
+**Status:** MVP map specified; CP2 implements recording/retry/usage with seeded setup<br>
 **Actors:** SaaS operator and integrating SaaS application
 
 ## User journey and release slices
