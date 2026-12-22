@@ -3,7 +3,7 @@
   <title>D-03 · Test deployment</title>
   <rect width="1120" height="730" fill="#FFFFFF" />
   <text x="32" y="39.0" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="600" text-anchor="start" dominant-baseline="central">D-03 · Test deployment</text>
-  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">CP3 review  /  13 Dec 2026</text>
+  <text x="32" y="67.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Design review  /  13 Dec 2026</text>
   <polyline points="32,88 1088,88" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
   <polyline points="32,664 1088,664" stroke="#9AAEBF" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
   <text x="32" y="680.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central">Outlines: host / private network  •  Blue: container  •  Gray: configuration / storage</text>
@@ -48,7 +48,7 @@
   <polygon points="865,525 860.8439874201266,517.0170456949865 869.1560125798734,517.0170456949865" fill="#52677D" />
   <text x="935.0" y="495.0" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">Read / write</text>
   <rect x="350" y="525" width="300" height="72" rx="10" fill="#F1F5F8" stroke="#9AAEBF" stroke-width="1.5" />
-  <text x="500.0" y="546.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">Logical backup (CP4)</text>
+  <text x="500.0" y="546.5" fill="#203B57" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">Logical backup</text>
   <text x="500.0" y="576.5" fill="#52677D" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" dominant-baseline="central">Planned outside the DB volume</text>
   <polyline points="800,428 800,495 500,495 500,525" stroke="#52677D" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
   <polygon points="500,525 495.84398742012667,517.0170456949865 504.15601257987333,517.0170456949865" fill="#52677D" />

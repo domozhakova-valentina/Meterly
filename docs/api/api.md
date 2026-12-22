@@ -1,6 +1,6 @@
 # Meterly — API Contract and Examples
 
-**Owner:** Valentina Domozhakova · **Version:** CP3 · **Status:** MVP API verified in CI.
+**Owner:** Valentina Domozhakova · **Version:** CP4
 
 The [OpenAPI 3.1 contract](../../api/openapi.yaml) describes the endpoints and response formats.
 Follow the [README](../../README.md#run-locally) to start the service and load demo data.
@@ -25,7 +25,7 @@ Timestamps require a timezone offset or `Z` and can include up to six fractional
 
 ## 2. Record an event and check usage
 
-Seed a workspace with `c1` and `requests` (unit `request`). Set the key in the environment rather than committing it. Use a fresh event ID and a current UTC timestamp. Examples below are illustrative; the executable script uses dynamic time and IDs.
+Seed a workspace with `c1` and `requests` (unit `request`). Use a local API key, a fresh event ID and a current UTC timestamp. The following example describes November 2026. The smoke script generates the time and IDs for the current run.
 
 `POST /v1/events`
 

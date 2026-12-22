@@ -1,0 +1,6 @@
+Ruff format: 63 files already formatted
+Ruff check: All checks passed!
+Ruff C901 (maximum complexity 15): All checks passed!
+Mypy: Success: no issues found in 37 source files
+Coverage gate: Application: 621/662 lines (93.81%), minimum 70%
+Coverage gate: Business logic (services): 116/118 lines (98.31%), minimum 80%

@@ -1,0 +1,2 @@
+OS=linux CPU=18 RAM_bytes=8069496832
+Docker Compose version v5.5.1

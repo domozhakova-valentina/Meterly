@@ -1,51 +1,59 @@
-# CP3 draft acceptance test procedure
+# CP4 acceptance test procedure and protocol (PSI)
 
-Owner: Valentina Domozhakova. Status: draft with a completed trial on the test stack.
+Owner: Valentina Domozhakova. Date: 22 December 2026. Version: CP4.
 
-## Trial details
+## Test record
 
 | Item | Value |
 |---|---|
-| Source commit | `46f8d11cb65bafc54bb762cdf8f92c0d1ff7b87d` |
-| API image | `ghcr.io/domozhakova-valentina/meterly@sha256:cf2778273ce0083cbfa5de03967e7a3fbb7db9e01389ca72147611817437587d` |
-| Environment | Windows self-hosted runner, Docker Compose project `meterly-test`, PostgreSQL 17.7 and API at `http://127.0.0.1:8000` |
-| Operator and time | Valentina Domozhakova started the deployment workflow. The script ran at 00:37 Hong Kong time on 13 December 2026. |
-| Evidence | [CI test reports](https://github.com/domozhakova-valentina/Meterly/actions/runs/48991396858/artifacts/16623987710) and [test deployment report](https://github.com/domozhakova-valentina/Meterly-deploy/actions/runs/48998610696/artifacts/16627182075) |
+| Tested source | `3e7d762ee232196fe0fda0509147343469144216` |
+| API image | [Recorded digest](../quality/evidence/performance/image.txt) |
+| Test executor | Valentina Domozhakova |
+| Environment | Windows, Docker Desktop Linux engine, PostgreSQL 17.7. Functional stack `meterly-cp4-a2b9509b` on port 18021; performance stack `meterly-perf-93f049ab` on port 18010. |
+| Test suites | [Hosted CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552), [local JUnit](../quality/evidence/local-quality/junit.xml), [full smoke log](../quality/evidence/operations/smoke.txt), [quality report](../quality/report.md) |
 
-## Preparation
+## Preparation and cleanup
 
-1. Use a test stack with the matching image and migration. Follow [local setup](../../README.md#run-locally) or [test deployment](../../deploy/cd-plan.md). Check that `/health` returns `ok` and `/ready` returns `ready`.
-2. Seed workspaces A and B. Each has its own demo key and both include the pair `c1` / `requests`. Use the key for the workspace in each test. Keep the keys in the ignored local demo key file.
-3. Use fresh IDs for manual checks and timestamps from the current UTC month. Use the fixed clock and fixture data in pytest for tests that cross a month boundary. Each automated database case uses its own schema. The full smoke script creates a fresh customer and meter each time. Use a disposable stack when a clean database is needed for another run.
+1. Follow the [README](../../README.md#run-locally) to start the API and database, apply migrations and seed demo workspaces A and B.
+2. Confirm that `/health` returns 200 and `/ready` returns 200. Use the local key for the active workspace.
+3. Use fresh customer, meter and event IDs for each manual case. Use test timestamps in the current UTC month. The integration suite uses a controlled clock for month-boundary cases.
+4. Run the [test commands](../quality/test-strategy.md) or use Swagger and the [API examples](../api/api.md) to reproduce individual cases. The CP4 automated checks use a disposable stack.
+5. Stop manual test containers with `docker compose down`. To start from an empty database, use a new disposable project and new credentials. The automated suites clean up their schemas or project volumes.
 
-## Acceptance scenarios
+## Acceptance cases and results
 
-Use the paths and response formats in the [API guide](../api/api.md). The [traceability matrix](../requirements/traceability.md) lists the automated tests for each scenario.
+All cases below are covered by the passing local and hosted automated tests. The exact test names and their links to acceptance criteria are in the [traceability matrix](../requirements/traceability.md). The CP4 HTTP smoke and access/retry checks provide additional evidence for the main scenarios.
 
-| ID and requirements | Steps and test data | Expected result |
+| ID / requirements | Steps | Expected result | Observed result and status |
+|---|---|---|---|
+| AT-001 · US-001, AC-001, NFR-004/006 | 1. In A, create a customer and a meter. 2. Read both. | Creates 201, reads 200 with the supplied values. | The full [smoke test](../quality/evidence/operations/smoke.txt) created and read both entities. PASS |
+| AT-002 · US-001, AC-002/003, NFR-003 | 1. Repeat meter creation. 2. With key B, read A's private customer. 3. Read a shared ID. | Duplicate 409, foreign ID 404, shared ID resolves to B. | Registry conflict and tenant-scope tests passed. [JUnit](../quality/evidence/local-quality/junit.xml), [access matrix](../quality/evidence/operations/sec-01.json). PASS |
+| AT-003 · US-002, AC-004, NFR-004 | 1. Read an empty pair. 2. Submit e1, quantity 3. 3. Read usage. | 201, used 3 and one contribution. | Event acceptance and exact breakdown tests passed. [JUnit](../quality/evidence/local-quality/junit.xml). PASS |
+| AT-004 · US-002, AC-005/006/007, NFR-003/005 | 1. Submit zero and negative quantities. 2. Use foreign entities. 3. Submit invalid times at controlled boundaries. | 422 for invalid inputs, 404 for foreign data, totals unchanged. | Validation, time-boundary and isolation tests passed. Seven invalid inputs left totals unchanged. [Invalid cases](../quality/evidence/operations/rel-02-invalid.json), [access matrix](../quality/evidence/operations/sec-01.json). PASS |
+| AT-005 · US-003, AC-008/009, NFR-002 | 1. Replay e1 with its original fields. 2. Change the quantity with the same ID. 3. Read usage. | Replay 200, changed payload 409, e1 counted once. | The full smoke test returned 200 and 409. The larger run completed 1,000 identical retries. [Smoke](../quality/evidence/operations/smoke.txt), [REL-01](../quality/evidence/operations/rel-01.json). PASS |
+| AT-006 · US-003, AC-010, NFR-002 | 1. Send two identical requests concurrently. 2. Read stored contributions. | One accepted and one replay, one contribution. | 100 concurrent same-ID pairs passed. SQL count and sum for the complete fixture were both 1,000. [Reconciliation](../quality/evidence/operations/db-reconciliation.txt). PASS |
+| AT-007 · US-004, AC-011/012, NFR-001 | 1. Store quantities 3 and 2 for a pair. 2. Add unrelated records. 3. Read matching month and empty period. | Used 5, exactly two contributions, empty period zero. | Breakdown, period/filter and empty-period tests passed. [JUnit](../quality/evidence/local-quality/junit.xml). PASS |
+| AT-008 · US-004, AC-013, NFR-003 | 1. Read A's private usage from B. 2. Read the shared pair in A and B. | Private usage 404; each workspace sees its own data. | Shared totals were 3 and 7, and unauthorized access returned 404. [SEC-01](../quality/evidence/operations/sec-01.json). PASS |
+| AT-009 · US-005, AC-014/015, NFR-003/006 | 1. Set quota to 10. 2. Read it. 3. Update to 20 and read status. | Both writes 200, one active limit, new limit 20. | Quota update and retrieval tests passed. [JUnit](../quality/evidence/local-quality/junit.xml). PASS |
+| AT-010 · US-005, AC-016, NFR-003/005 | 1. Set quota to 10. 2. Try -1 and 1.5. 3. Attempt foreign change. 4. Read valid quota. | Invalid values 422, foreign update 404, limit stays 10. | Invalid and access checks rejected the writes and preserved the quota. [Invalid cases](../quality/evidence/operations/rel-02-invalid.json), [SEC-01](../quality/evidence/operations/sec-01.json). PASS |
+| AT-011 · US-006, AC-017/018/019, NFR-001/005 | 1. Set limit 10. 2. Bring usage to 8, 10, 13 and read status after each write. 3. Set a zero limit on an empty pair. | Remaining 2, 0, 0; reached false, true, true. Zero limit is reached at zero usage. | HTTP smoke verified 8/10/13. Zero-limit and boundary tests passed. [Smoke](../quality/evidence/operations/smoke.txt), [JUnit](../quality/evidence/local-quality/junit.xml). PASS |
+| AT-012 · US-006, AC-020, NFR-005 | 1. Record usage on a pair with no quota. 2. Read status. | 200, not_configured, actual used value, three null quota fields. | The smoke test and automated missing-quota test passed. [Smoke](../quality/evidence/operations/smoke.txt), [JUnit](../quality/evidence/local-quality/junit.xml). PASS |
+
+## Operational acceptance
+
+| Check | Observed result | Status |
 |---|---|---|
-| AT-001 · US-001, AC-001, NFR-004/006 | 1. With key A, create a fresh customer and a meter with unit `request`. 2. Read both records. | Both creates return `201`. Each read returns `200` and the submitted fields. |
-| AT-002 · US-001, AC-002–003, NFR-003 | 1. Repeat the meter creation in A. 2. Use key B to read a customer that exists only in A. 3. Read an ID known to exist in both workspaces. | The duplicate returns `409` and leaves the meter unchanged. The foreign-only ID returns `404`. The shared ID returns B's own record. |
-| AT-003 · US-002, AC-004, NFR-004 | 1. Read usage for an empty pair. 2. Submit `e1` with quantity `3` and a valid UTC timestamp. 3. Read usage again. | The event returns `201`. The total becomes `3` and the breakdown contains one event. |
-| AT-004 · US-002, AC-005–007, NFR-003/005 | 1. Submit separate events with quantity `0` or `-1`. 2. Try an ID for a customer or meter that exists only in the other workspace. 3. With a fixed clock, try a new event from the previous month or more than 60 seconds ahead. | Invalid values or timestamps return `422`. The foreign-only ID returns `404`. No rejected event changes usage. |
-| AT-005 · US-003, AC-008–009, NFR-002 | 1. Replay accepted event `e1` five times with the same fields. 2. Use `e1` again with quantity `4` instead of `3`. 3. Read usage. | The identical replays return `200` and the changed payload returns `409`. One event contributes `3`. |
-| AT-006 · US-003, AC-010, NFR-002 | 1. Send two concurrent requests with the same fresh ID and identical payload in one workspace. 2. Check the stored events and total. | Results are `201` and `200` in either order. The event contributes exactly once. |
-| AT-007 · US-004, AC-011–012, NFR-001 | 1. Store two matching events with quantities `3` and `2`, plus fixtures for other customers, meters or months. 2. Query the matching month and then an empty period. | The matching usage is `5` with two ordered contributions. Other pairs and periods are excluded. The empty period returns `0` and an empty list. |
-| AT-008 · US-004, AC-013, NFR-003 | 1. Use key B to read usage for a pair that exists only in A. 2. Read a pair that exists in both workspaces with different totals. | The foreign-only pair returns `404`. The shared pair displays only B's total and events. |
-| AT-009 · US-005, AC-014–015, NFR-003/006 | 1. Set the limit to `10` and read it. 2. Update it to `20` and read quota status. | Both writes return `200`. The following reads return the current limit, first `10` and then `20`. The pair has one active limit. |
-| AT-010 · US-005, AC-016, NFR-003/005 | 1. Try to replace limit `10` with `-1` or `1.5`. 2. Try to change a quota for a pair that exists only in the other workspace. 3. Read the valid quota again. | Invalid limits return `422` and the foreign-only pair returns `404`. The original limit remains `10`. |
-| AT-011 · US-006, AC-017–019, NFR-001/005 | 1. With a limit of `10`, record usage amounts that bring the total to `8`, `10` and `13`. Read status at each point. 2. Check a fresh pair with a limit of `0`. | Remaining usage is `2`, `0`, then `0`. `reached` is `false`, `true`, then `true`. At a limit of `0`, it is `true` even with zero usage. |
-| AT-012 · US-006, AC-020, NFR-005 | 1. Record an event for a pair with an unset quota. 2. Read status. | Returns `200` and `not_configured` with the actual usage and UTC period. `limit`, `remaining` and `reached` are `null`. |
+| PERF-01 / RES-01 | 6,002 successful requests, p95 and resource thresholds met. [Results](../quality/evidence/performance/results.json) | PASS on recorded environment |
+| REL-01 / SEC-01 / REL-02 | Retry, concurrency, access, validation and DB outage tests passed. [Evidence](../quality/evidence/operations/) | PASS |
+| DATA-01 | All five table counts and checksums matched after restore. 2.782 s. [Report](../quality/evidence/operations/data-01.json) | PASS snapshot recovery |
+| OBS-01 | 100 matching request logs. [Log sample](../quality/evidence/operations/obs-01.json) | PASS |
+| QA-01 | 85 tests and both line coverage gates passed. [Quality report](../quality/report.md#automated-quality-checks) | PASS tested source |
+| OPS-01 | Automated startup passed. No independent reviewer record. | BLOCKED independent confirmation |
+| Rollback | No recorded deployment reversing the image version. | BLOCKED |
+| Final CP4 delivery | CP4 submission SHA and hosted run absent. | BLOCKED |
 
-## Trial protocol
+Business requirement BR-001 is covered by the accepted usage scenarios and BR-003 by the quota scenarios. The event report contains the breakdown needed for BR-002. Independent reconstruction of the total is unrecorded. The automated sample integration for BR-004 completed in 0.657 s after startup ([timed sample](../quality/evidence/operations/timed-sample.json)). Independent integration time is unrecorded.
 
-The deployment workflow ran `python scripts/smoke_api.py --full` against the published image.
+## Conclusion
 
-| Trial check | Observed result | Status |
-|---|---|---|
-| Readiness and demo context | Readiness passed. The script registered and read a fresh customer and meter. | PASS |
-| Record, retry and conflict | Quantity `8` was accepted once. The replay left usage unchanged. A changed quantity with the same ID returned `409`. | PASS |
-| Invalid input and access | An event with quantity `0` returned `422`. A usage request without a key returned `401`. | PASS |
-| Monthly report and quota | The breakdown matched the total. The script checked `not_configured` and then verified a limit of `10` at usage `8`, `10` and `13`. | PASS |
-
-The table records the trial on the deployed image. The remaining acceptance cases are linked to the hosted automated tests in [traceability](../requirements/traceability.md). The full acceptance protocol and NFR measurements are due for the release candidate at CP4.
+All 12 functional acceptance cases passed on the tested application. No blocking functional defect was recorded. The [release acceptance record](../quality/report.md#release-acceptance-status) lists the evidence required for the overall release decision.

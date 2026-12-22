@@ -1,0 +1,1 @@
+ghcr.io/domozhakova-valentina/meterly@sha256:db918db825967f24d4f367ef60981631bda1ebd127d6097b20e377ab95ba2840

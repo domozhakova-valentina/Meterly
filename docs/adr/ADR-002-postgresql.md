@@ -18,6 +18,6 @@ Meterly must prevent double counting during concurrent retries, retain the event
 
 Persist immutable accepted events in PostgreSQL with `(workspace_id, event_id)` as primary key, use composite FKs and scoped queries, and compute totals on demand. Do not maintain a second materialized counter in MVP. Use SQLAlchemy and Alembic. Use transactional insert-on-conflict and canonical payload comparison. See [D-04](../architecture/diagrams/D-04-erd.svg) and [data model](../architecture/architecture.md#4-database-design).
 
-## Consequences and reconsideration
+## Consequences
 
-The saved events explain every total. The primary key stops retries from adding duplicate rows. Storage and breakdowns grow with traffic. Use the NFR-001 load test to decide whether totals need caching. The recovery test is tracked under NFR-004.
+The saved events explain every total. The primary key stops retries from adding duplicate rows. Storage and breakdown size grow with traffic. The [load results](../quality/report.md#performance-and-resources) meet the targets without caching totals.

@@ -1,0 +1,2 @@
+grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64)
