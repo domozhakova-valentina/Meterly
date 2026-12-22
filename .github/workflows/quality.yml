@@ -88,11 +88,29 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           docker save --output "$RUNNER_TEMP/meterly.tar" "meterly:$GITHUB_SHA"
+          scan_exit=0
           docker run --rm \
             -v "$RUNNER_TEMP/meterly.tar:/input/meterly.tar:ro" \
             -v "$PWD/reports:/reports" -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
             "$TRIVY_IMAGE" image --input /input/meterly.tar --scanners vuln --no-progress \
-            --severity HIGH,CRITICAL --exit-code 1 --format json --output /reports/trivy-image.json
+            --severity HIGH,CRITICAL --exit-code 1 --format json --output /reports/trivy-image.json || scan_exit=$?
+          if [ -f reports/trivy-image.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("reports/trivy-image.json").read_text())
+          for result in report.get("Results") or []:
+              for item in result.get("Vulnerabilities") or []:
+                  fixed = item.get("FixedVersion") or "fix unavailable"
+                  print(f"{item['Severity']} {item['VulnerabilityID']} "
+                        f"{item['PkgName']} {item['InstalledVersion']} (fixed: {fixed})")
+          PY
+          fi
+          if [ "$scan_exit" -eq 0 ]; then
+            echo "No HIGH or CRITICAL vulnerabilities found."
+          fi
+          exit "$scan_exit"
       - name: Scan Git history for secrets
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         # Git must trust this runner-owned checkout inside the scanner container.

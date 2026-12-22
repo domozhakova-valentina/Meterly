@@ -57,7 +57,7 @@ Evidence: [summary](evidence/performance/results.json) and [k6 console output](e
 | NFR-005 Failure handling | Invalid requests return 4xx without changing data; outage returns a documented failure | Seven invalid inputs left usage and quota unchanged. During a DB outage health returned 200, readiness and usage returned 503. The original usage was available after recovery. [Invalid inputs](evidence/operations/rel-02-invalid.json), [outage](evidence/operations/rel-02-outage.json). CI also covered uncertain commits. | PASS |
 | NFR-006 Reproducibility | Independent startup from the documented configuration | Hosted Compose startup, migrations, seed and smoke passed. The fresh CP4 project passed the same operations. [Smoke log](evidence/operations/smoke.txt). Independent reviewer sign-off is absent. | PASS automated; independent check BLOCKED |
 | NFR-007 Observability | 100 of 100 requests have request ID, outcome and duration; no raw keys | All 100 request IDs matched structured logs. The sample had 50 HTTP 200 and 50 HTTP 401 responses. Durations were 1.158–19.458 ms; no demo key appeared in the container log. [OBS-01](evidence/operations/obs-01.json) | PASS |
-| NFR-008 Code quality | All tests pass, line coverage ≥70% application and ≥80% services, checks and scans pass | 85/85 local tests passed and both coverage thresholds were met. [Local test evidence](evidence/local-quality/junit.xml). The tested build's [hosted CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552) passed. | PASS on tested build |
+| NFR-008 Code quality | All tests pass, line coverage ≥70% application and ≥80% services, checks and scans pass | 85/85 local tests passed and both coverage thresholds were met. [Local test evidence](evidence/local-quality/junit.xml). The CP3 [hosted CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552) passed on 12 December. The [security update](#security-update) addresses the new 22 December findings. | PASS local checks; corrected image hosted verification absent |
 | NFR-009 Resource budget | 2 vCPU/4 GiB, zero OOM | Containers used the stated limits, combined peaks 97% CPU and 209.43 MiB RAM, zero OOM. [RES-01](evidence/performance/results.json) | PASS on recorded setup |
 
 ## Automated quality checks
@@ -77,13 +77,29 @@ The local suite was repeated on 22 December 2026 with Python 3.12.12, pytest 9.2
 
 The two local test warnings were a Starlette test-client deprecation warning and a pytest cache permission warning. They did not cause any failures. The previously published image passed the configured high-severity Bandit, high/critical Trivy and secret-scan gates.
 
+## Security update
+
+On 22 December 2026, the CP4 [branch CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/50968315754) and [PR CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/50968548884) failed at the container image scan. A local run with the same Trivy 0.77.0 scanner and current vulnerability database reproduced five HIGH findings. All were Alpine system packages. The Python package scan returned zero findings.
+
+| Finding | Packages | Previous installed version | Updated version |
+|---|---|---|---|
+| CVE-2026-124747 | busybox, busybox-binsh, ssl_client | 1.38.0-r9 | 1.38.0-r13 |
+| CVE-2026-137717 | krb5-libs | 1.22.3-r0 | 1.22.5-r0 |
+| CVE-2026-119586 | sqlite-libs | 3.54.1-r0 | 3.54.1-r1 |
+
+The [Dockerfile](../../Dockerfile) pins a newer official Python 3.12.16/Alpine 3.25 image digest and installs the listed security package versions from the Alpine 3.25 repository. The same HIGH/CRITICAL Trivy check returned exit code 0, with zero findings in the patched local image. The application code and the Python dependency lockfile did not change. The earlier performance and recovery measurements refer to the image identified above.
+
+The patched image also passed migrations, repeated seeding, both smoke scenarios, restart persistence and database outage handling in an isolated Compose project on port 18022.
+
+Evidence: [baseline Trivy report](evidence/security/baseline-scan.json.gz), [patched Trivy report](evidence/security/patched-scan.json.gz), [patched image smoke log](evidence/security/patched-smoke.txt). The [PR CI artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/50968548884/artifacts/17510075929) contains the original GitHub report. The CI log now prints the affected package, installed version, fixed version and CVE for any future image findings.
+
 ## Release acceptance status
 
 The [PSI](../acceptance/psi.md) records the functional acceptance results. The tested application passed the recorded functional, load and recovery checks. The release package itself has the following evidence status.
 
 | Check | Status |
 |---|---|
-| CI and security scans for tested SHA | PASS |
+| CI and security scans | CP3 CI passed on 12 December. CP4 branch and PR scans initially failed on 22 December. Corrected image passed local Trivy; the hosted rerun is unrecorded. |
 | Independent startup and manual integration by reviewer | BLOCKED — reviewer record absent |
 | Confirmation of the 60-second clock allowance, recovery targets and Desktop benchmark environment | BLOCKED — supervisor record absent |
 | Daily backup history | BLOCKED — history absent |

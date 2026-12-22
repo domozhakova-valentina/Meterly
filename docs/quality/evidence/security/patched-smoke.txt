@@ -1,0 +1,35 @@
+Provisioned two demo workspaces with c1/requests; existing data and keys preserved.
+Provisioned two demo workspaces with c1/requests; existing data and keys preserved.
+GET /health: 200
+GET /ready: 200
+GET /v1/usage?customer_id=c1&meter_code=requests&month=2026-12: 401
+GET /v1/usage?customer_id=c1&meter_code=requests&month=2026-12: 200
+POST /v1/events: 201
+POST /v1/events: 200
+POST /v1/events: 409
+POST /v1/events: 422
+GET /v1/usage?customer_id=c1&meter_code=requests&month=2026-12: 200
+Smoke checks passed for the requested scenario.
+GET /health: 200
+GET /ready: 200
+POST /v1/customers: 201
+POST /v1/meters: 201
+GET /v1/customers/smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e: 200
+GET /v1/meters/smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e: 200
+GET /v1/usage?customer_id=smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e&meter_code=smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e&month=2026-12: 401
+GET /v1/usage?customer_id=smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e&meter_code=smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e&month=2026-12: 200
+POST /v1/events: 201
+POST /v1/events: 200
+POST /v1/events: 409
+POST /v1/events: 422
+GET /v1/usage?customer_id=smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e&meter_code=smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e&month=2026-12: 200
+GET /v1/quotas/smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e/smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e/status: 200
+PUT /v1/quotas/smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e/smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e: 200
+GET /v1/quotas/smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e/smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e: 200
+GET /v1/quotas/smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e/smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e/status: 200
+POST /v1/events: 201
+GET /v1/quotas/smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e/smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e/status: 200
+POST /v1/events: 201
+GET /v1/quotas/smoke-customer-609994e0fc5c4cb88ee907c5ec6dcf9e/smoke-meter-609994e0fc5c4cb88ee907c5ec6dcf9e/status: 200
+Smoke checks passed for the requested scenario.
+Compose smoke, repeatable seed, restart persistence and DB outage checks passed.
