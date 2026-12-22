@@ -1,0 +1,22 @@
+GET /health: 200
+GET /ready: 200
+POST /v1/customers: 201
+POST /v1/meters: 201
+GET /v1/customers/smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c: 200
+GET /v1/meters/smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c: 200
+GET /v1/usage?customer_id=smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c&meter_code=smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c&month=2026-12: 401
+GET /v1/usage?customer_id=smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c&meter_code=smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c&month=2026-12: 200
+POST /v1/events: 201
+POST /v1/events: 200
+POST /v1/events: 409
+POST /v1/events: 422
+GET /v1/usage?customer_id=smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c&meter_code=smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c&month=2026-12: 200
+GET /v1/quotas/smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c/smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c/status: 200
+PUT /v1/quotas/smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c/smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c: 200
+GET /v1/quotas/smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c/smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c: 200
+GET /v1/quotas/smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c/smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c/status: 200
+POST /v1/events: 201
+GET /v1/quotas/smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c/smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c/status: 200
+POST /v1/events: 201
+GET /v1/quotas/smoke-customer-1bebb1373e3342d3b7fc6a71a5665a3c/smoke-meter-1bebb1373e3342d3b7fc6a71a5665a3c/status: 200
+Smoke checks passed for the requested scenario.

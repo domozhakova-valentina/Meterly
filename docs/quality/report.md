@@ -1,55 +1,111 @@
-# CP3 quality report
+# CP4 quality report
 
-Owner: Valentina Domozhakova. Status: CP3 evidence for the verified MVP build.
+Owner: Valentina Domozhakova. Date: 22 December 2026. Version: CP4 verification record.
 
-## Build and test runs
+## Version and test environment
 
-| Item | Recorded value |
+| Item | Value |
 |---|---|
-| Meterly source | `46f8d11cb65bafc54bb762cdf8f92c0d1ff7b87d` on `main` |
-| Published image | `ghcr.io/domozhakova-valentina/meterly@sha256:cf2778273ce0083cbfa5de03967e7a3fbb7db9e01389ca72147611817437587d` |
-| CI | [GitHub Actions run](https://github.com/domozhakova-valentina/Meterly/actions/runs/48991396858) and [quality reports](https://github.com/domozhakova-valentina/Meterly/actions/runs/48991396858/artifacts/16623987710) |
-| CI environment | Ubuntu 24.04, Python 3.12.12, PostgreSQL 17.7, uv 0.9.13 |
-| Test deployment | [Deploy run](https://github.com/domozhakova-valentina/Meterly-deploy/actions/runs/48998610696) and [deployment report](https://github.com/domozhakova-valentina/Meterly-deploy/actions/runs/48998610696/artifacts/16627182075). The deployment repository is private. |
-| Test environment | `meterly-test` in Docker Desktop on a Windows self-hosted runner. The API image uses Python 3.12.16 on Alpine 3.25. PostgreSQL runs in a separate 17.7 container. |
-| Date | CI and publication on 12 December 2026 UTC. Test deployment passed at 00:37 on 13 December 2026 Hong Kong time (16:37 UTC on 12 December). |
+| Tested application source | `3e7d762ee232196fe0fda0509147343469144216` (`cp3`), verified from the [OCI image revision](evidence/performance/image-revision.txt) |
+| API image | [Image digest](evidence/performance/image.txt) |
+| Hosted checks | [Successful main run, 12 December](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552), [artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552/artifacts/16627904777), [tag CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/49004588268) |
+| CP4 functional and recovery checks | 22 December 2026, 10:31 HKT, Docker Compose project `meterly-cp4-a2b9509b`, PostgreSQL 17.7, [run details](evidence/operations/environment.json) |
+| CP4 load measurement | 22 December 2026, 10:39:51–10:49:51 HKT, project `meterly-perf-93f049ab`, k6 2.4.0, [versions](evidence/performance/k6-version.txt) |
+| Host | Windows with Docker Desktop Linux engine, 18 logical CPUs and 8,069,496,832 bytes of engine memory, Compose 5.5.1 ([host record](evidence/performance/docker-host.txt)) |
 
-The CI job tested and scanned the image before publishing it. The deployment job reported the same digest for the requested and running image. Both `/ready` and the full HTTP smoke test passed.
+The benchmark used the specified total container budget of 2 vCPU and 4 GiB. The original reference environment is a Linux host with that budget. Docker Desktop uses a larger Linux engine with limits applied to the API and DB containers. The measurements apply to this test setup.
 
-## Results
+CP4 adds verification scripts and documents. The application, requirements lockfile and migrations are the same as the tested source commit. The following results identify the version on which each check ran.
 
-| Check | Required result | Observed result and evidence |
+## Performance and resources
+
+PERF-01 and RES-01 use a fixture of 100 workspaces, 1,000 customers, 200 meters, 2,000 quotas and 100,000 events. The warm-up lasted two minutes. The measured run lasted ten minutes with a target of 10 requests/s.
+
+| Metric | Target | Result | Status |
+|---|---:|---:|---|
+| Event ingestion p95 | ≤500 ms | 62.48 ms | PASS |
+| Usage read p95 | ≤300 ms | 49.66 ms | PASS |
+| Quota status p95 | ≤300 ms | 52.19 ms | PASS |
+| HTTP 5xx | <1% | 0/6,002 (0%) | PASS |
+| Transport errors and dropped iterations | 0 | 0 | PASS |
+| Combined peak memory | ≤4,096 MiB | 209.43 MiB | PASS |
+| Combined sampled peak CPU | 2 vCPU budget | 97.00% of one logical CPU | PASS |
+| OOM terminations | 0 | 0 | PASS |
+
+The run completed 3,001 ingestion requests, 1,801 usage reads and 1,200 quota reads. All returned their expected status (201 for ingestion, 200 for reads). k6 scheduled two extra requests at the duration boundary. The achieved rate was 10.0039 requests/s.
+
+| Container | CPU limit | Peak CPU | Memory limit | Peak memory |
+|---|---:|---:|---:|---:|
+| API | 1 vCPU | 87.18% | 1,024 MiB | 90.93 MiB |
+| PostgreSQL | 1 vCPU | 20.43% | 3,072 MiB | 122.80 MiB |
+| Combined | 2 vCPU | 97.00% | 4,096 MiB | 209.43 MiB |
+
+Docker reports 100% CPU as approximately one fully used logical CPU. The combined peaks were calculated by adding the two readings within each of 87 samples. The individual maxima can occur at different times.
+
+All k6 thresholds passed. The report generator stopped after the run because of a missing function argument. The issue was corrected, and the JSON report was rebuilt from the original metric stream and resource samples. The process exit code was lost during the reporting error. The saved k6 threshold results contain the successful outcome.
+
+Evidence: [summary](evidence/performance/results.json) and [k6 console output](evidence/performance/k6-summary.txt.gz), [raw k6 metrics](evidence/performance/metrics.jsonl.gz), [Docker samples](evidence/performance/resources.jsonl), [limits](evidence/performance/resource-limits.json), [container outcome](evidence/performance/container-outcomes.txt) and [OOM events](evidence/performance/oom-events.jsonl).
+
+## Non-functional requirements
+
+| ID | Target | Measurement and evidence | Status |
+|---|---|---|---|
+| NFR-001 Performance | p95 and HTTP 5xx thresholds | All thresholds met. [PERF-01](evidence/performance/results.json) | PASS on recorded setup |
+| NFR-002 Idempotency | 1,000 retries, 100 concurrent pairs, zero duplicate or lost contributions | All requests passed. 1,000 unique events contributed 1,000 units, confirmed by [API report](evidence/operations/rel-01.json) and [PostgreSQL count and sum](evidence/operations/db-reconciliation.txt). | PASS |
+| NFR-003 Isolation and credentials | Zero unauthorized accesses or exposed keys | Nine foreign-resource cases returned 404. Eighteen missing/invalid-key cases returned 401. Shared identifiers showed independent usage of 3 and 7. [SEC-01](evidence/operations/sec-01.json). The 100-request log check found no demo key. Hosted secret scan and local Gitleaks scans of documentation and scripts passed. | PASS on tested build |
+| NFR-004 Durability and recovery | Preserve 1,000 acknowledged events on restart, restore snapshot within 600 s with no missing records, RPO ≤24 h with daily backups | Restart preserved 1,000 fixture events and the quota. Backup contained 1,006 total events and five quotas. Restore took 2.782 s. Counts and checksums matched across all five tables. Snapshot age at verification was 3.78 s. [Restart](evidence/operations/restart.json), [DATA-01](evidence/operations/data-01.json). Daily backup history is unavailable. | PASS restart/restore; RPO not verified |
+| NFR-005 Failure handling | Invalid requests return 4xx without changing data; outage returns a documented failure | Seven invalid inputs left usage and quota unchanged. During a DB outage health returned 200, readiness and usage returned 503. The original usage was available after recovery. [Invalid inputs](evidence/operations/rel-02-invalid.json), [outage](evidence/operations/rel-02-outage.json). CI also covered uncertain commits. | PASS |
+| NFR-006 Reproducibility | Independent startup from the documented configuration | Hosted Compose startup, migrations, seed and smoke passed. The fresh CP4 project passed the same operations. [Smoke log](evidence/operations/smoke.txt). Independent reviewer sign-off is absent. | PASS automated; independent check BLOCKED |
+| NFR-007 Observability | 100 of 100 requests have request ID, outcome and duration; no raw keys | All 100 request IDs matched structured logs. The sample had 50 HTTP 200 and 50 HTTP 401 responses. Durations were 1.158–19.458 ms; no demo key appeared in the container log. [OBS-01](evidence/operations/obs-01.json) | PASS |
+| NFR-008 Code quality | All tests pass, line coverage ≥70% application and ≥80% services, checks and scans pass | 85/85 local tests passed and both coverage thresholds were met. [Local test evidence](evidence/local-quality/junit.xml). The CP3 [hosted CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552) passed on 12 December. The [security update](#security-update) addresses the new 22 December findings. | PASS local checks; corrected image hosted verification absent |
+| NFR-009 Resource budget | 2 vCPU/4 GiB, zero OOM | Containers used the stated limits, combined peaks 97% CPU and 209.43 MiB RAM, zero OOM. [RES-01](evidence/performance/results.json) | PASS on recorded setup |
+
+## Automated quality checks
+
+The hosted CI of the tested SHA passed formatting, lint, types, tests, coverage, contract validation, package and container builds, Compose smoke and persistence, Bandit, Trivy dependency/image scans and Gitleaks. The [main run artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552/artifacts/16627904777) contains the reports. The [tag run artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/49004588268/artifacts/16630050491) expires on 12 March 2027.
+
+The local suite was repeated on 22 December 2026 with Python 3.12.12, pytest 9.2.0 and a separate PostgreSQL 17.7 container.
+
+| Check | Result | Evidence |
 |---|---|---|
-| Format, lint and types | Ruff and Mypy pass | Passed in the CI job. |
-| Code complexity | Review any function above 15 | A local Ruff `C901` check found no functions above 15 in the application, scripts or migrations. |
-| Automated tests | All required tests pass | **85 passed**, with zero failures, errors or skips. `junit.xml` records the cases. |
-| Application line coverage | At least 70% | **93.81%** (621 of 662 lines). |
-| Service line coverage | At least 80% | **98.31%** (116 of 118 lines). |
-| OpenAPI | The specification is valid and the running API agrees with it | Passed. See `openapi-validation.txt`, the contract test and the API response tests. |
-| Build | Python package and Docker image build | Both passed. See `dist/`, `image-build.log` and `published-image.txt`. |
-| Container checks | Migrations, demo data, HTTP smoke, restart and database outage | Passed in the isolated Compose check. The deployment job also passed the full smoke test on `meterly-test`. |
-| Python source analysis | No blocking Bandit findings | Zero findings at the configured high severity, and zero scan errors in `bandit.json`. |
-| Dependencies and image | No blocking Trivy findings | Zero HIGH or CRITICAL findings. Trivy checked 49 locked dependencies, 38 OS packages and 52 Python distributions in the image. See both Trivy JSON reports. |
-| Secret scan | No detected leaks in Git history | Gitleaks reported zero findings in `gitleaks.json`. |
+| Tests | 85 passed, 0 failed, 0 skipped (61.26 s) | [JUnit](evidence/local-quality/junit.xml) |
+| Application line coverage | 621/662 = 93.81% (minimum 70%) | [Coverage JSON](evidence/local-quality/coverage.json) |
+| Service line coverage | 116/118 = 98.31% (minimum 80%) | [Coverage JSON](evidence/local-quality/coverage.json) |
+| Ruff format and lint, complexity | 0 issues, no function above complexity 15 | [Local checks](evidence/local-quality/checks.txt) |
+| Mypy | 0 issues in 37 source files | [Local checks](evidence/local-quality/checks.txt) |
+| OpenAPI runtime contract | Covered by the passing contract and response tests | [JUnit](evidence/local-quality/junit.xml) |
 
-Coverage measures the `meterly` package under `src/meterly`. The service threshold applies to `src/meterly/services`. The workflow applies no extra coverage exclusions. Branch coverage is recorded separately (77 of 92 branches for the application and 29 of 30 for the services). The raw line and branch figures are in `coverage.json`. [Coverage gate script](../../scripts/check_coverage.py)
+The two local test warnings were a Starlette test-client deprecation warning and a pytest cache permission warning. They did not cause any failures. The previously published image passed the configured high-severity Bandit, high/critical Trivy and secret-scan gates.
 
-The tests cover customer and meter registration, workspace isolation, event retries and conflicts, UTC month limits, exact usage totals, and quota status before, at and above a limit. They also cover invalid input, missing resources, lost commit responses and database outages. [Stories and test mapping](../requirements/traceability.md) · [Acceptance procedure and trial](../acceptance/psi.md)
+## Security update
 
-For the commands, see [test strategy](test-strategy.md) and the [CI checks](../../.github/workflows/quality.yml). The CI artifact contains JUnit, coverage JSON/XML/HTML, the build log, validation output and scanner reports. Both GitHub artifacts currently expire on 12 March 2027 UTC.
+On 22 December 2026, the CP4 [branch CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/50968315754) and [PR CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/50968548884) failed at the container image scan. A local run with the same Trivy 0.77.0 scanner and current vulnerability database reproduced five HIGH findings. All were Alpine system packages. The Python package scan returned zero findings.
 
-## NFR evidence and CP4 checks
+| Finding | Packages | Previous installed version | Updated version |
+|---|---|---|---|
+| CVE-2026-124747 | busybox, busybox-binsh, ssl_client | 1.38.0-r9 | 1.38.0-r13 |
+| CVE-2026-137717 | krb5-libs | 1.22.3-r0 | 1.22.5-r0 |
+| CVE-2026-119586 | sqlite-libs | 3.54.1-r0 | 3.54.1-r1 |
 
-| Requirement | CP3 evidence | Next check |
-|---|---|---|
-| NFR-001 · Response times | API smoke passed. The agreed load and p95 thresholds have not been measured. | Run the full workload on the documented Linux test setup. Record p95 for ingestion, usage and quota status separately and the HTTP 5xx rate. |
-| NFR-002 · Safe retry | The replay, conflict and concurrent same-ID tests passed. | Run the 1,000 retries and 100 concurrent request pairs. Reconcile successful unique IDs and totals with PostgreSQL. |
-| NFR-003 · Workspace isolation | Registry, event, usage and quota access tests passed. Git history and image scans passed. | Run the complete API access matrix with two workspaces and repeat the scans on the release candidate. |
-| NFR-004 · Persistence and recovery | The Compose check confirmed that acknowledged usage survived a restart. | Back up a 1,000-event fixture and quota records, restore into a new volume, check counts and checksums, and record restore time and backup age. |
-| NFR-005 · Failure handling | CI passed validation, not-found, timeout, commit uncertainty and database-outage cases. | Repeat the relevant failure checks on the release candidate and link the results from the final protocol. |
-| NFR-006 · Reproducible setup | A GitHub runner built and checked a fresh Compose stack. The deploy runner started the published image. | Have a reviewer start the release candidate using the README and record the result. |
-| NFR-007 · Request logs | The 100-request test passed. It checked request IDs, status, duration and absence of demo keys in logs. | Save request, error and latency summaries from the test environment for the operations guide. |
-| NFR-008 · Code and test quality | Hosted formatting, linting, typing, builds, tests, coverage and scans passed. | Repeat the checks for the tagged candidate and report any defects or approved exceptions. |
-| NFR-009 · CPU and memory | Smoke passed. CPU and peak memory under the agreed load have not been measured. | Measure API and database usage during the NFR-001 run in the proposed 2 vCPU / 4 GiB environment and check for OOM exits. |
+The [Dockerfile](../../Dockerfile) pins a newer official Python 3.12.16/Alpine 3.25 image digest and installs the listed security package versions from the Alpine 3.25 repository. The same HIGH/CRITICAL Trivy check returned exit code 0, with zero findings in the patched local image. The application code and the Python dependency lockfile did not change. The earlier performance and recovery measurements refer to the image identified above.
 
-Use [the NFR register](../requirements/nfr.md) for the exact thresholds and workload. The CP2 baseline is available in [its original results](cp2-results.json).
+The patched image also passed migrations, repeated seeding, both smoke scenarios, restart persistence and database outage handling in an isolated Compose project on port 18022.
+
+Evidence: [baseline Trivy report](evidence/security/baseline-scan.json.gz), [patched Trivy report](evidence/security/patched-scan.json.gz), [patched image smoke log](evidence/security/patched-smoke.txt). The [PR CI artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/50968548884/artifacts/17510075929) contains the original GitHub report. The CI log now prints the affected package, installed version, fixed version and CVE for any future image findings.
+
+## Release acceptance status
+
+The [PSI](../acceptance/psi.md) records the functional acceptance results. The tested application passed the recorded functional, load and recovery checks. The release package itself has the following evidence status.
+
+| Check | Status |
+|---|---|
+| CI and security scans | CP3 CI passed on 12 December. CP4 branch and PR scans initially failed on 22 December. Corrected image passed local Trivy; the hosted rerun is unrecorded. |
+| Independent startup and manual integration by reviewer | BLOCKED — reviewer record absent |
+| Confirmation of the 60-second clock allowance, recovery targets and Desktop benchmark environment | BLOCKED — supervisor record absent |
+| Daily backup history | BLOCKED — history absent |
+| Rollback to a previous image and redeployment | BLOCKED — rollback run record absent |
+| CI/CD for the final CP4 submission SHA | BLOCKED — CP4 submission SHA and pipeline record absent |
+
+The current record establishes the measured behavior of the tested image. A complete release acceptance decision requires the release records above.
+
+All local evidence linked here is from synthetic fixtures. Local passwords, key files and database dumps are kept out of Git. The [requirements register](../requirements/nfr.md) defines the targets and the [test strategy](test-strategy.md) lists the reproducible commands.

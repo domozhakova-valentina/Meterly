@@ -18,6 +18,6 @@ Meterly has six MVP stories and one developer. Event ingestion depends on custom
 
 Use one FastAPI application organized around Registry, Metering and Quotas, with shared authentication and persistence infrastructure. Modules expose application services; HTTP handlers delegate business rules. Use one PostgreSQL database. See [D-02](../architecture/diagrams/D-02-containers.svg).
 
-## Consequences and reconsideration
+## Consequences
 
-One deployable image makes local setup and CI easier. A process failure affects all modules, and they scale together. Revisit the design if measurements show a need to scale or release one module independently.
+One deployable image makes local setup and CI easier. A process failure affects all modules, and they scale together. The measured load fits within the current container limits.

@@ -1,0 +1,805 @@
+{
+  "matched_requests": 100,
+  "records": [
+    {
+      "event": "http_request",
+      "request_id": "778e093d-af35-4d94-b899-613f658da188",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.86
+    },
+    {
+      "event": "http_request",
+      "request_id": "6fc8192c-47b7-4d29-be03-0306e2cfef18",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.446
+    },
+    {
+      "event": "http_request",
+      "request_id": "f809fe4e-e332-4872-a2e6-d5d4537d97bc",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.033
+    },
+    {
+      "event": "http_request",
+      "request_id": "500fd8ff-043b-4f9b-9c0e-1db6a8e68133",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.53
+    },
+    {
+      "event": "http_request",
+      "request_id": "2a177160-7dfb-4d5a-95c8-299efe71a644",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 4.208
+    },
+    {
+      "event": "http_request",
+      "request_id": "712c4c96-b614-4abe-a0a0-535f196f1a54",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.708
+    },
+    {
+      "event": "http_request",
+      "request_id": "463c798b-953e-4a6c-a45b-385e19ab46c2",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.771
+    },
+    {
+      "event": "http_request",
+      "request_id": "f2b7b5a0-36bc-4f80-8bd5-cf8eb0500c28",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.35
+    },
+    {
+      "event": "http_request",
+      "request_id": "d7e0d67d-fed6-4b84-8545-d633db358e96",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 4.918
+    },
+    {
+      "event": "http_request",
+      "request_id": "d2c79f45-d031-47f3-99cb-13515a816f22",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.705
+    },
+    {
+      "event": "http_request",
+      "request_id": "b3e2b339-43b4-4752-9291-d058d1cbb60c",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 8.232
+    },
+    {
+      "event": "http_request",
+      "request_id": "9f10e142-691c-448a-a94c-c2055da432a5",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 3.635
+    },
+    {
+      "event": "http_request",
+      "request_id": "f54bcc7c-73b4-4737-beb9-35bb00e3e52e",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.102
+    },
+    {
+      "event": "http_request",
+      "request_id": "5e0a81fa-994c-4b54-b912-0921cd3b69ce",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.025
+    },
+    {
+      "event": "http_request",
+      "request_id": "df55dd36-e02e-432b-be0c-18c605f7ebd0",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.114
+    },
+    {
+      "event": "http_request",
+      "request_id": "9d18be85-7091-4764-88b9-874e4d5244ee",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.968
+    },
+    {
+      "event": "http_request",
+      "request_id": "60e695a3-8c1a-4b25-924b-454a111ffc4a",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.727
+    },
+    {
+      "event": "http_request",
+      "request_id": "a8942085-0f79-4ef1-8044-b93e1b6fc0a6",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.557
+    },
+    {
+      "event": "http_request",
+      "request_id": "7cf74801-eb54-44c1-9008-8633188551ca",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.416
+    },
+    {
+      "event": "http_request",
+      "request_id": "18131079-c8f4-4bb1-8946-d8e54e2c6b28",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.247
+    },
+    {
+      "event": "http_request",
+      "request_id": "33f93549-4b35-4842-8f73-81545df8905c",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.304
+    },
+    {
+      "event": "http_request",
+      "request_id": "9b0fd64d-0f82-4d71-8b83-a488e937fab0",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 3.155
+    },
+    {
+      "event": "http_request",
+      "request_id": "29b9e963-aeac-494d-b01c-faf581cd172b",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.502
+    },
+    {
+      "event": "http_request",
+      "request_id": "64261070-fe28-4884-87fe-7724316cae0a",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.505
+    },
+    {
+      "event": "http_request",
+      "request_id": "4dcc96bb-e443-47e8-a96f-eeb486be1a0e",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.655
+    },
+    {
+      "event": "http_request",
+      "request_id": "4d518cb3-8790-46e3-a19c-2ede8293cc87",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.728
+    },
+    {
+      "event": "http_request",
+      "request_id": "3b788fdf-e468-46fe-bfc9-69c64a7eee83",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.765
+    },
+    {
+      "event": "http_request",
+      "request_id": "96c37ceb-627e-4b76-88d3-f8cf20b30657",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.595
+    },
+    {
+      "event": "http_request",
+      "request_id": "f5e25bc4-723e-4eab-bed9-e0026f71381f",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.994
+    },
+    {
+      "event": "http_request",
+      "request_id": "aea71537-0c33-4ba7-a0f6-23969a538bd7",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.429
+    },
+    {
+      "event": "http_request",
+      "request_id": "1653ffe7-4e1e-49fa-9bbc-5f9a7b764010",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.421
+    },
+    {
+      "event": "http_request",
+      "request_id": "8704a3fa-850e-4665-96d9-d834c1076164",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.236
+    },
+    {
+      "event": "http_request",
+      "request_id": "9553daf3-6e21-4d34-8cb5-d6133cdbb1e0",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.91
+    },
+    {
+      "event": "http_request",
+      "request_id": "616d08bb-10fa-4e66-b03f-c40663825aff",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.7
+    },
+    {
+      "event": "http_request",
+      "request_id": "af73ebd9-fea4-43f3-8195-efd5818f3df5",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 4.805
+    },
+    {
+      "event": "http_request",
+      "request_id": "5dbea5d8-f5f3-424d-ac1f-843bc8c97e60",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.411
+    },
+    {
+      "event": "http_request",
+      "request_id": "c62e8323-46e0-4d10-9494-7c0f114bc0d9",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.108
+    },
+    {
+      "event": "http_request",
+      "request_id": "7c4f31df-3494-4a0d-9779-2d4ad60481ff",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 3.227
+    },
+    {
+      "event": "http_request",
+      "request_id": "ac50bc1a-a4cb-40aa-a669-c351aaa24565",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.841
+    },
+    {
+      "event": "http_request",
+      "request_id": "e5932826-1045-4f2a-94bf-95bb8513ba44",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.762
+    },
+    {
+      "event": "http_request",
+      "request_id": "16f38990-57a6-4795-836c-09dd40360b6e",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.273
+    },
+    {
+      "event": "http_request",
+      "request_id": "d8775175-be9f-44a1-a3a6-045b9a9ec606",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.283
+    },
+    {
+      "event": "http_request",
+      "request_id": "28e21f7a-9344-4506-80f7-e56996d6a137",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.801
+    },
+    {
+      "event": "http_request",
+      "request_id": "529b5c15-5262-490c-87b9-09e89dc2c864",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.678
+    },
+    {
+      "event": "http_request",
+      "request_id": "f119662d-49b7-4331-b104-7e50bd961fcc",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.381
+    },
+    {
+      "event": "http_request",
+      "request_id": "07e85428-e8d4-44ad-91e2-5d32d07910cc",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.553
+    },
+    {
+      "event": "http_request",
+      "request_id": "37ab6bde-f3e1-429b-aed2-5fb8a9fd61ff",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.315
+    },
+    {
+      "event": "http_request",
+      "request_id": "610df287-b1cc-43aa-ad82-4833943c2069",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.028
+    },
+    {
+      "event": "http_request",
+      "request_id": "4f3df045-1542-4efe-8c51-7df0ec0785b8",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.96
+    },
+    {
+      "event": "http_request",
+      "request_id": "79770035-b096-4aa0-9bc7-572da3458931",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 3.017
+    },
+    {
+      "event": "http_request",
+      "request_id": "b4c87ac9-8c73-4544-affd-1f7f93622aa1",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.189
+    },
+    {
+      "event": "http_request",
+      "request_id": "358657ac-f72b-43ef-80d1-ef3de28dca39",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.539
+    },
+    {
+      "event": "http_request",
+      "request_id": "dbccb86a-0db0-4542-aca6-a757ed49b432",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.542
+    },
+    {
+      "event": "http_request",
+      "request_id": "c3ee5dae-e1e4-48a7-9cb5-02c9fc7eaa0b",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.953
+    },
+    {
+      "event": "http_request",
+      "request_id": "c01ff5d1-409a-4b87-ab5e-4b9524c43492",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.273
+    },
+    {
+      "event": "http_request",
+      "request_id": "d5e702b0-a855-4e8e-8569-ac5f11ba366f",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.327
+    },
+    {
+      "event": "http_request",
+      "request_id": "f67d2bac-666f-4b1e-85d2-97c92ab0b547",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.098
+    },
+    {
+      "event": "http_request",
+      "request_id": "1b3e4287-91d7-4e3e-9fed-5d3de2ddf112",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.158
+    },
+    {
+      "event": "http_request",
+      "request_id": "72e47602-0f9b-40dd-9d88-8cd7412f9503",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.372
+    },
+    {
+      "event": "http_request",
+      "request_id": "08c233a3-1b13-4d96-8135-c0e289800aae",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.702
+    },
+    {
+      "event": "http_request",
+      "request_id": "3e2a4a34-1c92-4eb2-b11d-43f6b701ac04",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.468
+    },
+    {
+      "event": "http_request",
+      "request_id": "afc1d3db-1f0d-4ccf-8a44-06d1464f499f",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.638
+    },
+    {
+      "event": "http_request",
+      "request_id": "e51a5893-8bf1-47ee-95c6-d1c0d802af97",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.35
+    },
+    {
+      "event": "http_request",
+      "request_id": "6e09e626-3725-4713-bd93-2ebc40f6ad14",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.721
+    },
+    {
+      "event": "http_request",
+      "request_id": "77cb70d6-98a9-475e-a310-a7f986f4ad23",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.323
+    },
+    {
+      "event": "http_request",
+      "request_id": "92fb60cc-afcb-4f54-8cf0-223e3de44a2b",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.706
+    },
+    {
+      "event": "http_request",
+      "request_id": "b9470cad-24e4-4ab3-8a0d-61a59341075b",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 4.647
+    },
+    {
+      "event": "http_request",
+      "request_id": "e468c7c8-f3be-4cb6-b418-fa859fa34393",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.163
+    },
+    {
+      "event": "http_request",
+      "request_id": "f7b18141-9e7c-4e27-9d34-0b58f0467d05",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.724
+    },
+    {
+      "event": "http_request",
+      "request_id": "e9f5fca2-f78c-42ea-9794-12d2cd680b22",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.052
+    },
+    {
+      "event": "http_request",
+      "request_id": "029b9c9e-9daa-44ac-971c-c8ead89e14be",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 19.458
+    },
+    {
+      "event": "http_request",
+      "request_id": "f50d7423-dbf5-4317-918c-c650dc495674",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.653
+    },
+    {
+      "event": "http_request",
+      "request_id": "249b6ef1-1207-4038-9a26-b9ada2c2491c",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.93
+    },
+    {
+      "event": "http_request",
+      "request_id": "f0292bd9-def0-4830-b0f9-77feb57d9d0a",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.547
+    },
+    {
+      "event": "http_request",
+      "request_id": "e59013d2-d0a6-4525-a70d-aa4b4ca2433b",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 4.908
+    },
+    {
+      "event": "http_request",
+      "request_id": "5ec763af-f102-4c68-93ea-eda32cbc2a1e",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.323
+    },
+    {
+      "event": "http_request",
+      "request_id": "01f0e45e-7948-4d55-82dd-e54733b0a8be",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 9.06
+    },
+    {
+      "event": "http_request",
+      "request_id": "3b32fd47-0ec6-4a91-a866-b36c0f400ec2",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.742
+    },
+    {
+      "event": "http_request",
+      "request_id": "7f3825ba-a157-416c-b5f2-eb8c0cf70476",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.681
+    },
+    {
+      "event": "http_request",
+      "request_id": "a4887dbb-372d-4fc8-b3e0-a9a2156ecbc8",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.891
+    },
+    {
+      "event": "http_request",
+      "request_id": "cfc1f8a2-5c0b-45c1-96c9-d1ddf4fcc259",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 5.103
+    },
+    {
+      "event": "http_request",
+      "request_id": "57a303ad-6594-4b1c-b9ee-b35e12eeca12",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.618
+    },
+    {
+      "event": "http_request",
+      "request_id": "901c9b1d-f9ce-4cb2-9f0e-6c388f15c4ea",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.329
+    },
+    {
+      "event": "http_request",
+      "request_id": "a4a83e37-be57-477e-b3dd-01d0ef3b5656",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 6.925
+    },
+    {
+      "event": "http_request",
+      "request_id": "a6436eed-f721-49e7-bf88-8a94d0063137",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 8.012
+    },
+    {
+      "event": "http_request",
+      "request_id": "0b090585-5d7f-48f0-aacc-c03bdc779a36",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.565
+    },
+    {
+      "event": "http_request",
+      "request_id": "1e5528a9-f7e4-4591-9fcc-e3dd901ebc6f",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 11.737
+    },
+    {
+      "event": "http_request",
+      "request_id": "fcf401d8-60c6-4a61-80cd-0ea9e9082cb4",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.834
+    },
+    {
+      "event": "http_request",
+      "request_id": "253b0762-8a65-40d3-ab90-782e7793ecfe",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 4.611
+    },
+    {
+      "event": "http_request",
+      "request_id": "b40cfae1-af7c-4064-b6ab-42091349bcd6",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.244
+    },
+    {
+      "event": "http_request",
+      "request_id": "730abff1-e070-470a-a616-659ce4cebd21",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.121
+    },
+    {
+      "event": "http_request",
+      "request_id": "99329e93-f383-4916-bf28-536f11980f91",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.691
+    },
+    {
+      "event": "http_request",
+      "request_id": "2f3d7f68-ecfb-4dec-8a07-4a85c68180e9",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.792
+    },
+    {
+      "event": "http_request",
+      "request_id": "1b0bb7a7-0790-4b88-8ebc-70a35a89a2df",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.519
+    },
+    {
+      "event": "http_request",
+      "request_id": "2adee970-a22a-475f-9409-a3caf4c1649c",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.087
+    },
+    {
+      "event": "http_request",
+      "request_id": "249e2f81-1c95-4f0d-9578-7c66594c3b2c",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 2.266
+    },
+    {
+      "event": "http_request",
+      "request_id": "93fe2550-1c68-4e87-9dea-a3a1ccca394b",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 6.971
+    },
+    {
+      "event": "http_request",
+      "request_id": "6c32d79c-6a10-4d0e-8ba9-785582316507",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 3.016
+    },
+    {
+      "event": "http_request",
+      "request_id": "9b08404f-6348-4689-8fdb-c381bb1278e7",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 7.382
+    },
+    {
+      "event": "http_request",
+      "request_id": "2d16932a-fdb6-49a9-8957-7237dc528126",
+      "operation": "/v1/customers/{customer_id}",
+      "method": "GET",
+      "status": 401,
+      "duration_ms": 1.797
+    }
+  ]
+}

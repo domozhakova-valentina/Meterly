@@ -1,13 +1,13 @@
 # Meterly — User Story Map
 
 **Owner:** Valentina Domozhakova  
-**Version:** CP3. The original map is in `cp1`.<br>
+**Version:** CP4. The original map is in `cp1`.<br>
 **Status:** Both MVP flows are implemented.<br>
 **Actors:** SaaS operator and integrating SaaS application
 
 ## User journey and release slices
 
-Read the map **left to right** to follow the user journey. Read it **top to bottom** to see the MVP boundary and possible future work. The operator sets up metering and reviews results; the SaaS application submits events and uses the returned quota status. The two actors interact through the same workspace-scoped API, without requiring separate user roles in the MVP.
+The operator sets up metering and reviews results. The SaaS application submits events and reads quota status. Both use the workspace-scoped API.
 
 | Release slice | 1. Configure — operator | 2. Record — SaaS application | 3. Inspect — operator / application | 4. Decide — SaaS application |
 |---|---|---|---|---|

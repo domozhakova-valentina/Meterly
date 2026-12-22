@@ -1,20 +1,33 @@
 # Meterly changes
 
+Owner: Valentina Domozhakova.
+
+## CP4 — Release candidate
+
+- Added reproducible load, reliability, access, logging and recovery checks.
+- Recorded latency and resource measurements for 6,002 successful requests.
+- Confirmed that 1,000 retries and 100 concurrent request pairs produce the expected unique events.
+- Restored a PostgreSQL backup and compared row counts and checksums with the source database.
+- Updated the acceptance protocol, traceability, operating instructions and demo.
+
+The tested API version is `3e7d762ee232196fe0fda0509147343469144216`. Its image and the status of the release checks are recorded in the [quality report](docs/quality/report.md).
+
+### Known limitations and test warnings
+
+| Severity | Item | Workaround or constraint |
+|---|---|---|
+| Low | Usage returns the full monthly event breakdown without pagination. | Query one customer, meter and month at a time. |
+| Low | Local pytest cache permission warning. | Use a writable cache directory with `-o cache_dir=tmp/pytest-cache`. |
+| Low | Starlette test-client deprecation warning. | The existing test client passed all tests with the locked dependencies. |
+
+The service uses one provisioned API key per workspace and UTC calendar months. Quotas are advisory. See the [API guide](docs/api/api.md). Evidence of the release checks is in the [quality report](docs/quality/report.md#release-acceptance-status).
+
 ## CP3 — Working MVP
 
-The verified application build is linked in the [CP3 delivery record](README.md#cp3-delivery-evidence).
-
-- Added customer and meter registration and reads through `/v1`.
-- Added monthly quota settings and current-month quota status.
-- Added PostgreSQL tests for the new endpoints, OpenAPI validation, coverage checks and security scans.
-- Published the image from `main` to GHCR and deployed it by digest to `meterly-test`.
-- Recorded the hosted verification results and the trial acceptance run.
-
-The MVP still uses one provisioned API key per workspace, UTC calendar months and whole event
-breakdowns. The host application decides what to do when an allowance is reached. Billing and
-automatic blocking are outside the agreed scope. Full load, recovery and rollback checks belong to CP4.
+- Added customer and meter APIs and monthly quotas.
+- Added PostgreSQL tests, coverage gates, OpenAPI validation and security scans.
+- Published a verified container image to GHCR and deployed it to the test environment.
 
 ## CP2 — Architecture and first working flow
 
-Added the architecture diagrams and decision records, the database schema, and working event
-ingestion, retries and monthly usage. The original results are in the [CP2 record](README.md#cp2-submission-record).
+Added architecture diagrams and ADRs, the database schema, workspace authentication and the first event ingestion, retry and monthly reporting scenario. [CP2 test results](docs/quality/cp2-results.json).

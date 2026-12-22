@@ -1,14 +1,13 @@
 # Meterly — Architecture
 
 **Owner:** Valentina Domozhakova<br>
-**Version:** CP3 · 2026-12-13<br>
-**Status:** MVP verified in CI and on the test stack.
+**Version:** CP4 · 2026-12-22
 
 ## 1. Overview
 
 Meterly provides a workspace-scoped REST API for recording customer usage, explaining monthly totals and checking quotas. The SaaS operator configures customers, meters and limits; the integrating application submits events and uses quota snapshots to make its own decisions. Meterly does not enforce access to the host application or perform billing.
 
-The MVP is a modular monolith with one FastAPI application and one PostgreSQL database. Pydantic validates requests, SQLAlchemy runs database queries and Alembic manages schema changes. Requests run synchronously. The load test will show how this setup performs against the target.
+The MVP is a modular monolith with one FastAPI application and one PostgreSQL database. Pydantic validates requests, SQLAlchemy runs database queries and Alembic manages schema changes. Requests run synchronously. See the [load measurements](../quality/report.md#performance-and-resources).
 
 ## 2. System context
 
@@ -90,7 +89,7 @@ Setting a quota inserts or updates one row for the workspace, customer and meter
 - Alembic applies the [initial migration](../../migrations/versions/0001_initial.py). A database trigger protects accepted events from updates and deletes.
 - Provision two workspaces with overlapping local identifiers and different API keys for isolation tests. Store only key digests in PostgreSQL; generate local test keys at setup time.
 - The demo seed creates accounts and registry records. The smoke script sends fresh events. Automated tests insert historical fixtures when checking month boundaries.
-- Retain accepted events for the entire coursework dataset. No retention job or event edit/delete API is included. Review storage growth and full-breakdown response size after load testing; pagination/retention would need a contract change.
+- Retain accepted events for the coursework dataset. The usage endpoint returns the full event breakdown, so response size grows with the number of events for a pair and month. The API has no event edit/delete or retention job.
 - Persist database data in a named volume. See [Deployment and quality targets](#6-deployment-and-quality-targets) for backup and restore targets.
 
 The [traceability matrix](../requirements/traceability.md) links these rules to the relevant tests.
@@ -127,7 +126,7 @@ A changed canonical payload produces `409 event_id_conflict`. The original event
 
 Docker Compose publishes the API on `127.0.0.1:8000`. PostgreSQL listens inside the Compose network and uses a named volume. The test stack reads `.env` and the demo keys from the runner's local files. The workflow runs migrations before starting the API. `/health` checks the API process. `/ready` checks database access and the Alembic revision.
 
-The [CI checks](../../.github/workflows/quality.yml) publish the verified image to GHCR. The [deployment workflow and instructions](../../deploy/cd-plan.md) explain how the Windows runner pulls by digest and runs the full smoke test. The load and recovery targets are in the [NFR register](../requirements/nfr.md), with current results in the [quality report](../quality/report.md).
+The [CI checks](../../.github/workflows/quality.yml) publish the verified image to GHCR. The [runbook](../operations/runbook.md) describes deployment, rollback and recovery. The [NFR register](../requirements/nfr.md) defines the targets and the [quality report](../quality/report.md) records the measurements.
 
 ## 7. Security and failure handling
 
@@ -138,17 +137,9 @@ The [CI checks](../../.github/workflows/quality.yml) publish the verified image 
 
 ## 8. Implementation scope and decisions
 
-The CP3 API covers all six MVP stories, including registration, event accounting and monthly quotas. See the [contract](../../api/openapi.yaml) and [API examples](../api/api.md).
+The API covers all six MVP stories. See the [contract](../../api/openapi.yaml) and [API examples](../api/api.md).
 
 - [ADR-001 — Modular monolith](../adr/ADR-001-modular-monolith.md)
 - [ADR-002 — PostgreSQL and event ledger](../adr/ADR-002-postgresql.md)
 - [ADR-003 — Synchronous REST](../adr/ADR-003-rest.md)
 - [Traceability matrix](../requirements/traceability.md)
-
-### Open decisions
-
-| Decision | Current design | Confirmation / evidence |
-|---|---|---|
-| Clock skew | At most 60 seconds ahead within the current UTC month | Implemented and tested. Supervisor confirmation is unrecorded. |
-| Benchmark | 50% ingestion, 30% usage and 20% quota status | Confirm the full workload and run it before CP4. |
-| Recovery | RPO at most 24 h with a successful daily copy outside the DB volume. Restore within 10 min. | Confirm the targets and measure recovery before CP4. |

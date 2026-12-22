@@ -1,60 +1,60 @@
 # Meterly test strategy
 
-Owner: Valentina Domozhakova. Version: CP3.
-Status: See the [quality report](report.md) for hosted results and outstanding checks.
+Owner: Valentina Domozhakova. Version: CP4.
 
-## Layers and isolation
+| Layer | Checks |
+|---|---|
+| Unit | Schema validation, quantity and UTC time rules |
+| PostgreSQL/API | Registry, exact usage, deduplication, concurrent writes, quotas and tenant isolation |
+| Contract | OpenAPI validation, runtime routes, response formats and authentication |
+| Failure | Rejected inputs, unavailable database and uncertain commit responses |
+| Container | Migrations, repeated seed, HTTP smoke, restart and database outage |
+| CP4 | Load, resource use, 1,000 retries, 100 concurrent pairs, access matrix, logs, backup and restore |
 
-| Layer | Implementation | Requirements |
-|---|---|---|
-| Unit | `test_time_rules.py`, strict schema tests in `test_foundation.py` | US-002/003; NFR-005 |
-| PostgreSQL/API | `test_metering.py`, `test_quality.py`, `test_quotas.py`, `test_postgres_foundation.py` | US-001–006 and NFR-002–006 |
-| Contract | OpenAPI Spec Validator checks `api/openapi.yaml`. Pytest compares runtime routes, methods, operation IDs, response codes and authentication with the contract and validates actual response bodies and request IDs. | NFR-005 and MVP operations |
-| Failure | Database dependency failure, lost commit acknowledgment, missing credentials, foreign-only IDs | NFR-003/005 |
-| Container E2E | `scripts/check_stack.py` runs migrations, seeds twice, exercises accounting and quotas over HTTP, and checks restart persistence and DB outage. | NFR-004/006 |
-| Static/build/security | Ruff, strict Mypy, locked installation, wheel and image builds, Bandit, Trivy and Gitleaks | NFR-008 |
+The [traceability matrix](../requirements/traceability.md) identifies the individual tests.
 
-Use a disposable PostgreSQL 17 database. `METERLY_TEST_DATABASE_URL` is required for integration
-tests. CI supplies it. Each database test creates and removes its own schema. The Compose test
-uses a separate project, generated credentials and its own volume. It cleans up its resources
-when it finishes.
-It requires Compose >=2.24.4 for the `!override` merge tag and a free localhost port (default 18001).
+## Automated tests
 
-## Commands and retained artifacts
+Use Python 3.12.12, uv 0.9.13 and a disposable PostgreSQL 17 database.
 
 ```powershell
+uv python install 3.12.12
 uv sync --locked
 uv run ruff format --check .
 uv run ruff check .
 uv run mypy
-uv run pytest --junitxml=reports/junit.xml --cov=meterly --cov-report=xml:reports/coverage.xml --cov-report=json:reports/coverage.json --cov-report=html:reports/htmlcov
+
+$env:METERLY_TEST_DB_PASSWORD = python -c "import secrets; print(secrets.token_hex(32))"
+docker run --detach --rm --name meterly-test-db --publish 127.0.0.1:55432:5432 --env POSTGRES_DB=meterly_test --env POSTGRES_USER=meterly_test --env POSTGRES_PASSWORD=$env:METERLY_TEST_DB_PASSWORD postgres:17.7-bookworm
+docker exec meterly-test-db pg_isready -U meterly_test -d meterly_test
+# Continue once pg_isready reports accepting connections.
+$env:METERLY_TEST_DATABASE_URL = "postgresql+psycopg://meterly_test:$($env:METERLY_TEST_DB_PASSWORD)@127.0.0.1:55432/meterly_test"
+uv run pytest --junitxml=reports/junit.xml --cov=meterly --cov-report=xml:reports/coverage.xml --cov-report=json:reports/coverage.json
 uv run python scripts/check_coverage.py reports/coverage.json
-uvx openapi-spec-validator==0.9.0 api/openapi.yaml
-docker build -t meterly:quality .
-uv run python scripts/check_stack.py --image meterly:quality
+docker stop meterly-test-db
+Remove-Item Env:METERLY_TEST_DATABASE_URL, Env:METERLY_TEST_DB_PASSWORD
 ```
 
-Set the test DB URL privately before pytest. Windows environments with conflicting pytest temp
-permissions can add `--basetemp=tmp/quality-pytest-run -o cache_dir=tmp/quality-pytest-cache`.
-`reports/` is ignored locally. CI uploads the available reports as `quality-<SHA>` even when an
-earlier step fails. If artifacts would expire before grading, attach a sanitized copy to the
-checkpoint release.
+Each PostgreSQL test uses its own schema. The integration suite requires the test database URL. CI also validates OpenAPI and builds the Python package and Docker image.
 
-## CP3 quality gates
+For the isolated container checks:
 
-- **Coverage.** At least 70% line coverage across `src/meterly` and 80% across the service modules
-  in `src/meterly/services`. Each threshold uses the sum of covered and executable lines across
-  its scope. Branch coverage is reported separately. CI retains JUnit, coverage JSON/XML/HTML and
-  the result of the threshold checks in `coverage-gates.txt`.
-- **Security.** Bandit scans the application's Python code, migrations and scripts. Trivy audits
-  Python dependencies from `uv.lock`, including development dependencies, and scans the built
-  Meterly image for vulnerable OS and application packages. A high Bandit finding or a high or
-  critical Trivy finding fails CI. Gitleaks scans Git history and redacts findings in its JSON
-  report. CI retains the three scan reports, the redacted Gitleaks report, OpenAPI validation and
-  the image build log. [Trivy Python dependency support](https://www.trivy.dev/docs/latest/guide/coverage/language/python/)
+```powershell
+docker build -t meterly:quality .
+python scripts/check_stack.py --image meterly:quality
+```
 
-## CP2 baseline
+For CP4, follow the [load test](load-test.md). Use the published image digest for the other checks.
 
-The 1 December 2026 run used Python 3.12.12 and PostgreSQL 17.7 on Windows. That run covered
-the first ingestion and reporting flow. The [original measurements](cp2-results.json) and
-[sanitized JUnit report](cp2-junit.xml) are kept as historical evidence.
+```powershell
+$image = (Get-Content 'docs/quality/evidence/performance/image.txt' -Raw).Trim()
+python scripts/cp4_checks.py --image $image
+```
+
+The CP4 script uses a separate Compose project (port 18021 by default) and removes its test containers and volume after completion. The reports and backup are written to a new ignored `.local/meterly-cp4-...` directory.
+
+## Quality gates
+
+The [CI workflow](../../.github/workflows/quality.yml) enforces formatting, lint, types, all tests, application line coverage of at least 70%, business logic coverage of at least 80%, contract validation and builds. Bandit checks Python code, Trivy checks dependencies and the image, and Gitleaks checks Git history. High and critical findings require resolution or an approved exception.
+
+CI retains JUnit, coverage files, scanner outputs and build logs as `quality-<SHA>`. See the [quality report](report.md) for the actual results.

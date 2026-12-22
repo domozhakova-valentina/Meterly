@@ -1,7 +1,7 @@
 # Meterly — MVP User Stories
 
 **Owner:** Valentina Domozhakova  
-**Version:** CP3. The original stories are in `cp1`.
+**Version:** CP4. The original stories are in `cp1`.
 **Status:** US-001–006 implemented. See traceability for verification evidence.
 
 ## Shared terminology and Definition of Done
@@ -57,7 +57,7 @@ All six stories are required for the MVP. A story is done when its acceptance cr
 - **AC-004:** Given customer `c1`, meter `requests`, and zero usage for the current UTC month, when event `e1` with `quantity=3` is submitted, then the event is accepted and the monthly total becomes `3`.
 - **AC-005:** Given an event with `quantity=0` or `-1`, when it is submitted, then a validation error is returned and the total does not change.
 - **AC-006:** Given credentials for workspace B and an entity ID existing only in A, when B submits usage for that entity, then a 404 is returned and no event is recorded in either workspace. An overlapping local ID refers to B's entity.
-- **AC-007:** Given a new event ID, when its normalized timestamp is outside the current UTC month or more than 60 seconds ahead of captured server time, then it is rejected and usage is unchanged. The allowance cannot cross a month boundary. An identical already accepted ID remains replayable after month end; the design skew value awaits supervisor confirmation.
+- **AC-007:** Given a new event ID, when its normalized timestamp is outside the current UTC month or more than 60 seconds ahead of captured server time, then it is rejected and usage is unchanged. The allowance cannot cross a month boundary. An identical already accepted ID remains replayable after month end.
 
 **Test data:** `e1`, quantities 3/0/-1, foreign customer/meter, previous-month timestamp.  
 **Backlog and checks** · B-003, B-004 · AT-003, AT-004
@@ -83,7 +83,7 @@ All six stories are required for the MVP. A story is done when its acceptance cr
 - **AC-010:** Given two concurrent requests with the same workspace/event ID and payload, when both finish, then no more than one new event is stored and the total increases only once.
 
 **Test data:** Identical retry, changed-payload retry and concurrent same-ID requests.  
-**Backlog and checks** · B-005 · AT-005, AT-006. The larger replay workload is planned for CP4.
+**Backlog and checks** · B-005 · AT-005, AT-006.
 
 ## US-004 — Inspect usage and its breakdown
 

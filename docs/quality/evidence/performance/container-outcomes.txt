@@ -1,0 +1,2 @@
+/meterly-perf-93f049ab-api-1 OOMKilled=false Restarts=0
+/meterly-perf-93f049ab-db-1 OOMKilled=false Restarts=0

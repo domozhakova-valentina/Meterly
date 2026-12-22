@@ -18,7 +18,7 @@
 <rect x="24" y="185" width="142" height="172" rx="8" fill="#e7f3ec" stroke="#21834d" stroke-width="1.6"/>
 <text class="rowlabel" x="36" y="215">MVP</text>
 <text class="foot" x="36" y="243">Must-have</text>
-<text class="foot" x="36" y="265">CP3 implemented</text>
+<text class="foot" x="36" y="265">MVP implemented</text>
 <rect x="174" y="185" width="342" height="172" rx="9" fill="#e7f3ec" stroke="#21834d" stroke-width="1.4"/>
 <text class="cell" x="190" y="216">US-001  Register customer &amp;</text>
 <text class="cell" x="190" y="239">meter</text>

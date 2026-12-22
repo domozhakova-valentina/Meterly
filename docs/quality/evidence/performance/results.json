@@ -1,0 +1,58 @@
+{
+  "requests": {
+    "usage": 1801,
+    "quota": 1200,
+    "ingest": 3001
+  },
+  "http_statuses": {
+    "200": 3001,
+    "201": 3001
+  },
+  "success_p95_ms": {
+    "ingest": 62.481,
+    "usage": 49.663,
+    "quota": 52.191
+  },
+  "http_5xx_rate": 0.0,
+  "transport_errors": 0,
+  "unexpected_responses": {},
+  "first_request": "2026-12-22T02:39:51.629378+00:00",
+  "last_request": "2026-12-22T02:49:51.563461+00:00",
+  "samples": 87,
+  "first_sample": "2026-12-22T02:39:52.067060+00:00",
+  "last_sample": "2026-12-22T02:49:49.665837+00:00",
+  "peaks": {
+    "api_cpu_percent": 87.18,
+    "api_memory_mib": 90.93,
+    "db_cpu_percent": 20.43,
+    "db_memory_mib": 122.8,
+    "combined_cpu_percent": 97.0,
+    "combined_memory_mib": 209.43
+  },
+  "k6_exit_code": null,
+  "resource_errors": null,
+  "started": "2026-12-22T02:39:51.629378+00:00",
+  "finished": "2026-12-22T02:49:51.563461+00:00",
+  "recovered_from_raw_evidence": true,
+  "thresholds_passed": true,
+  "oom_events": 0,
+  "image": "ghcr.io/domozhakova-valentina/meterly@sha256:db918db825967f24d4f367ef60981631bda1ebd127d6097b20e377ab95ba2840",
+  "resource_limits": {
+    "api": {
+      "cpu": 1.0,
+      "memory_mib": 1024.0
+    },
+    "db": {
+      "cpu": 1.0,
+      "memory_mib": 3072.0
+    }
+  },
+  "planned_requests": {
+    "ingest": 3000,
+    "usage": 1800,
+    "quota": 1200
+  },
+  "workload_complete": true,
+  "performance_pass": true,
+  "resources_pass": true
+}

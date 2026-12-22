@@ -18,6 +18,6 @@ Integrators need an understandable contract and an immediate outcome for event r
 
 Use versioned REST `/v1` with workspace API keys and synchronous database transactions. Acknowledge new events only after commit; identical retries return an explicit successful replay, changed payloads return 409. Use the same event ID on retryable failures. Quota checks are advisory snapshots. No broker or external billing integration is needed. See [D-05](../architecture/diagrams/D-05-ingest.svg), [D-06](../architecture/diagrams/D-06-conflict.svg) and [OpenAPI](../../api/openapi.yaml).
 
-## Consequences and reconsideration
+## Consequences
 
-The API is easy to call and test using standard HTTP tooling. Database outages affect availability, and callers must retry with backoff rather than assume a write failed. Revisit asynchronous ingestion only if measured bursts or latency targets require buffering and the product can tolerate delayed visibility. That would require a new contract for acceptance and processing status.
+The API is easy to call and test using standard HTTP tooling. Database outages affect availability. A client retries an uncertain write with the same event ID and payload. Adding asynchronous event ingestion would require a different contract for acceptance and processing status.

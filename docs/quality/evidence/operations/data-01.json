@@ -1,0 +1,20 @@
+{
+  "source": {
+    "workspaces": "2|395fd3215ac8313779be6072383538f1",
+    "customers": "6|10d2cbece7045ac503e1ef4394f42fce",
+    "meters": "6|dfa65ac46b503e934780e1fc46531760",
+    "quotas": "5|b2adf667fe1b0b9722ced4ed901ff2da",
+    "usage_events": "1006|51e88e2fded0e95925606e21d83626a2"
+  },
+  "restored": {
+    "workspaces": "2|395fd3215ac8313779be6072383538f1",
+    "customers": "6|10d2cbece7045ac503e1ef4394f42fce",
+    "meters": "6|dfa65ac46b503e934780e1fc46531760",
+    "quotas": "5|b2adf667fe1b0b9722ced4ed901ff2da",
+    "usage_events": "1006|51e88e2fded0e95925606e21d83626a2"
+  },
+  "restore_seconds": 2.782,
+  "backup_started": "2026-12-22T02:33:16.611288+00:00",
+  "backup_age_seconds": 3.777896,
+  "snapshot_bytes": 21651
+}

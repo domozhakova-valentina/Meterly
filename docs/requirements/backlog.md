@@ -1,32 +1,23 @@
-# Meterly — MVP Backlog and Delivery Plan
+# Meterly MVP backlog
 
-**Owner:** Valentina Domozhakova  
-**Version:** CP3. The original backlog is in `cp1`.
-**Status:** MVP and test deployment verified. Full load, recovery and release acceptance fall under CP4.<br>
-**Project format:** Individual project; all tasks are owned by Valentina Domozhakova.
+Owner: Valentina Domozhakova. Version: CP4. Individual project. Estimates are in ideal working days.
 
-**Priorities:** **Must** = required for the agreed MVP or course quality gates; **Could** = optional and not required for acceptance. Estimates are indicative **ideal working days**, not calendar deadlines.
+All items below are required for the agreed MVP or the course submission.
 
-| ID | Task and expected artifact | Priority | Estimate (days) | Owner | Requirement links | Target checkpoint |
-|---|---|---|---:|---|---|---|
-| B-001 | Workspace API credentials and tenant-access boundary | Must | 2 | Valentina | US-001; NFR-003, NFR-006 | CP2 |
-| B-002 | Persistent customer/meter model and repeatable provisioning; public registry endpoints at CP3 | Must | 2 | Valentina | US-001; NFR-004 | CP2 foundation; CP3 public API |
-| B-003 | Usage-event request/response contract and input validation | Must | 2 | Valentina | US-002; NFR-005 | CP2 |
-| B-004 | Event persistence and UTC-month attribution; initial vertical slice | Must | 3 | Valentina | US-002, US-004; NFR-004 | CP2–CP3 |
-| B-005 | Transactional deduplication and concurrent-retry tests | Must | 3 | Valentina | US-003; NFR-002 | CP2 slice; CP3 full acceptance |
-| B-006 | Monthly usage query and accepted-event breakdown | Must | 3 | Valentina | US-004; NFR-001, NFR-003 | CP2 slice; CP3 full acceptance |
-| B-007 | Create/update monthly quota for a customer and meter | Must | 2 | Valentina | US-005; NFR-003 | CP3 |
-| B-008 | Quota-status query and boundary-case tests | Must | 2 | Valentina | US-006; NFR-001, NFR-005 | CP3 |
-| B-009 | Docker Compose, migrations, test data and clean-start instructions | Must | 3 | Valentina | All MVP stories; NFR-004, NFR-006, NFR-009 | CP2 |
-| B-010 | Architecture diagrams, ADRs, OpenAPI, initial CI and test strategy | Must | 4 | Valentina | All MVP stories; NFR-006, NFR-008 | CP2 |
-| B-011 | Automated acceptance/negative tests, security checks, observability, performance test and CD to a test environment | Must | 5 | Valentina | All MVP stories; NFR-001, NFR-003, NFR-005, NFR-007, NFR-008, NFR-009 | CP3 |
-| B-012 | Timed sample integration: event → usage → quota | Must | 1 | Valentina | BR-004; US-001, US-002, US-004, US-006 | CP3–CP4 |
-| B-013 | Acceptance-test protocol (PSI), NFR measurements, backup/restore, rollback and release evidence | Must | 4 | Valentina | All MVP stories; NFR-001–NFR-009 | CP4 |
-| B-014 | Thin demonstration UI, if useful after the API is complete | Could | 3 | Valentina | US-004, US-006 | After core MVP |
+| ID | Artifact or task | Priority | Days | Owner | Requirements | CP | Result |
+|---|---|---|---:|---|---|---|---|
+| B-001 | Workspace API access and tenant isolation | Must | 2 | Valentina | US-001, NFR-003/006 | 2 | Implemented |
+| B-002 | Persistent customer and meter registry | Must | 2 | Valentina | US-001, NFR-004 | 2–3 | Implemented |
+| B-003 | Event interface and validation | Must | 2 | Valentina | US-002, NFR-005 | 2 | Implemented |
+| B-004 | Event persistence and UTC month attribution | Must | 2 | Valentina | US-002/004, NFR-004 | 2–3 | Implemented |
+| B-005 | Deduplication and concurrent retries | Must | 2 | Valentina | US-003, NFR-002 | 2–3 | Implemented and tested |
+| B-006 | Monthly total and event breakdown | Must | 2 | Valentina | US-004, NFR-001/003 | 2–3 | Implemented |
+| B-007 | Set or update a quota | Must | 2 | Valentina | US-005, NFR-003 | 3 | Implemented |
+| B-008 | Quota status and boundary cases | Must | 2 | Valentina | US-006, NFR-005 | 3 | Implemented and tested |
+| B-009 | Compose, migrations and repeatable test data | Must | 3 | Valentina | NFR-004/006/009 | 2 | Implemented |
+| B-010 | Architecture, ADRs, contract, initial CI and test strategy | Must | 3 | Valentina | NFR-006/008 | 2 | Documented |
+| B-011 | Test, security, observability, load and CD checks | Must | 5 | Valentina | NFR-001/003/005/007/008/009 | 3–4 | Tests and measures recorded |
+| B-012 | Timed event → usage → quota integration | Must | 1 | Valentina | BR-004, US-001/002/004/006 | 4 | Automated sample recorded |
+| B-013 | PSI, NFR report, recovery, rollback and release | Must | 4 | Valentina | All MVP stories and NFRs | 4 | Local quality and recovery recorded; [release acceptance](../quality/report.md#release-acceptance-status) |
 
-## Delivery sequence
-
-- **CP1 — Requirements.** The baseline is in tag `cp1`.
-- **CP2 — Architecture and skeleton.** Delivered the architecture, API contract and working ingestion, retry and usage with seeded data. See the [CP2 record](../../README.md#cp2-submission-record).
-- **CP3 — MVP and quality.** Registry APIs and quotas are implemented. The automated checks and test deployment passed. The [quality report](../quality/report.md) records the unfinished measurement work in B-011. See the [demo](../defense/cp3.md) for both MVP flows.
-- **CP4 — Release readiness.** Finish B-012 and B-013, including the timed sample, load and recovery measurements, rollback and the release package. B-014 is optional.
+See the [acceptance protocol](../acceptance/psi.md) and [quality report](../quality/report.md) for evidence.
