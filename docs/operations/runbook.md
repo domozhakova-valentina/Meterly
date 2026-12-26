@@ -1,35 +1,35 @@
 # Meterly runbook
 
-Owner: Valentina Domozhakova. Version: CP4.
+Valentina Domozhakova · CP4 · [Test deployment](../../README.md#delivery-record)
 
 ## Environment and configuration
 
-The test service runs on a Windows self-hosted GitHub Actions runner with Docker Desktop. Compose runs one API container, PostgreSQL 17.7 and one-time migration and seed commands. The API is available at `http://127.0.0.1:8000`. PostgreSQL is only available on the Compose network. The persistent data volume belongs to the `meterly-test` project.
+The Windows runner for `Meterly-deploy` uses Docker Desktop. The `meterly-test` project exposes the API at `http://127.0.0.1:8000`. PostgreSQL runs inside the Compose network and stores data in a named volume.
 
 | Setting | Location / use |
 |---|---|
-| API image | Full immutable GHCR digest from the successful CI run |
+| API image | Full image reference from the successful CI run |
 | PostgreSQL | `postgres:17.7-bookworm` |
 | API runtime | Python 3.12.16, Alpine 3.25 |
-| Database password and URL | Local `.env`, supplied to Compose. `DATABASE_URL` is assembled from it. |
+| Database password and URL | Compose builds `DATABASE_URL` from `POSTGRES_PASSWORD` in the local `.env` file. |
 | Demo API keys | Local `.local/demo-keys.json`, provisioned by seed. PostgreSQL stores the SHA-256 digests. |
 | Deployment runner | Private Meterly-deploy repository, label `meterly-deploy` |
 | Test limits | 2 vCPU/4 GiB for the API and database during the isolated benchmark. See [load test conditions](../quality/load-test.md). |
 
-The service accepts local HTTP. Exposing it on an external network requires TLS. Keep local credentials and backups outside the public repository.
+Keep credentials and backups outside Git. Use TLS for any external access.
 
 ## Start, deploy and stop
 
-For an independent local setup, follow the [README](../../README.md#run-locally).
+For a local development copy, follow the [README](../../README.md#run-locally).
 
-CI on `main` runs tests and security checks before publishing the image to GHCR. The deployment job selects that same image by digest, starts PostgreSQL, runs migrations, checks readiness and runs the full HTTP smoke test.
+CI on `main` publishes the image to GitHub Container Registry after the tests and security scans pass.
 
 1. Start Docker Desktop and run `run.cmd` in the registered runner's installation folder. Wait for `Listening for Jobs`.
-2. Open the successful [Meterly CI run](https://github.com/domozhakova-valentina/Meterly/actions) and copy the full image digest from the summary or `published-image.txt`.
+2. Open the successful [Meterly CI run](https://github.com/domozhakova-valentina/Meterly/actions) and copy the full image reference from `Published image` in the summary or from `published-image.txt`.
 3. Open [Deploy Meterly test](https://github.com/domozhakova-valentina/Meterly-deploy/actions/workflows/deploy.yml), select **Run workflow** on `main` and enter the image reference.
-4. Confirm `SUCCESS`, matching requested and running images, `Readiness: passed` and `Full smoke: passed`. Save the run link and its `deployment.txt` artifact.
+4. Check that `Requested image` and `Running image` match. Both `Readiness` and `Full smoke` should show `passed`. Save the run link and `deployment.txt`.
 
-To find the test containers from PowerShell on the runner:
+Run these commands in PowerShell on the runner to find the containers and check the image.
 
 ```powershell
 $project = 'meterly-test'
@@ -40,9 +40,9 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 Invoke-RestMethod http://127.0.0.1:8000/ready
 ```
 
-Both endpoints should be healthy. For the smoke check, run `scripts/smoke_api.py --full` with the configured test workspace key as described in the README.
+Expect `ok` from `/health` and `ready` from `/ready`. To repeat the smoke test, set `METERLY_API_KEY` to the test workspace key and run `python scripts/smoke_api.py --full` from the Meterly repository.
 
-To stop the test API and database without deleting the volume:
+Stop both containers and keep the volume.
 
 ```powershell
 docker stop $api $db
@@ -59,7 +59,7 @@ docker logs --since 10m $api 2>&1
 docker stats --no-stream $api $db
 ```
 
-To summarize requests, failures and duration for the last ten minutes:
+Count requests by status and check the average and longest response times over the last ten minutes.
 
 ```powershell
 $rows = @(docker logs --since 10m $api 2>&1 | ForEach-Object {
@@ -74,15 +74,13 @@ $rows | Group-Object status | Select-Object Name, Count
 $rows | Measure-Object -Property duration_ms -Average -Maximum
 ```
 
-The 100-request observation check and load measurements are in the [quality report](../quality/report.md). Logs and resource samples are sufficient for this local service.
-
 ## Troubleshooting
 
 | Problem | Diagnosis | Action |
 |---|---|---|
-| Database unavailable | `/health` may return 200 while `/ready` and usage requests return 503. Run `docker logs --tail 100 $db` and `docker exec $db pg_isready -U meterly -d meterly`. | Restore database availability. Retry readiness and smoke. |
-| A request fails | Read the response HTTP status and request ID. Find that ID in `docker logs --since 10m $api`. | Correct 4xx input or credentials. For 503/uncertain writes, retry the same event ID and payload. |
-| Migration fails | Inspect `docker ps -a` and logs of the migration container. Read the current Alembic revision with the SQL command below. | Check compatibility and the backup before changing the schema. Keep the existing data volume. |
+| Database unavailable | `/health` may return 200 while `/ready` and usage requests return 503. Run `docker logs --tail 100 $db` and `docker exec $db pg_isready -U meterly -d meterly`. | Start the database if it stopped. Check `/ready` and repeat the smoke test. |
+| A request fails | Read the response HTTP status and request ID. Find that ID in `docker logs --since 10m $api`. | Correct 4xx input or credentials. After a 503 or a timeout, retry the event with the same ID and payload. |
+| Migration fails | Inspect `docker ps -a` and logs of the migration container. Check the Alembic revision with the command below. | Check compatibility and the backup before changing the schema. Keep the existing data volume. |
 
 ```powershell
 docker exec $db psql -U meterly -d meterly -At -c 'SELECT version_num FROM alembic_version;'
@@ -90,9 +88,9 @@ docker exec $db psql -U meterly -d meterly -At -c 'SELECT version_num FROM alemb
 
 ## Backup and restore
 
-Take a logical backup outside the database volume once a day and before migrations. With daily successful backups, the target recovery point is at most 24 hours of lost writes. Restore time target is ten minutes.
+Save a database dump outside the volume each day and before migrations. The recovery targets are at most 24 hours of lost writes and ten minutes to restore the data.
 
-Pause application writes before making a backup for a migration or rollback so the saved snapshot and the comparison describe the same state. Keep a private copy of the corresponding configuration and workspace keys.
+For a migration or rollback, pause writes before taking the backup. Keep the matching configuration and workspace keys in a private location.
 
 ```powershell
 $backupDir = (New-Item -ItemType Directory -Force '.local/backups').FullName
@@ -104,7 +102,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Backup copy failed' }
 Get-Item $backup
 ```
 
-Restore into a fresh database container with no host port. This procedure creates a new empty database and a separate volume.
+Start a temporary PostgreSQL container for the restore.
 
 ```powershell
 $restore = 'meterly-restore-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
@@ -112,13 +110,18 @@ $restorePassword = [guid]::NewGuid().ToString('N')
 docker run -d --rm --name $restore -e "POSTGRES_PASSWORD=$restorePassword" `
     -e POSTGRES_USER=meterly -e POSTGRES_DB=meterly postgres:17.7-bookworm
 docker exec $restore pg_isready -h 127.0.0.1 -U meterly -d meterly
-# Repeat pg_isready until it reports accepting connections.
+```
+
+Repeat `pg_isready` until it reports `accepting connections`. Then copy and restore the dump.
+
+```powershell
 docker cp $backup "${restore}:/tmp/meterly-backup.dump"
+if ($LASTEXITCODE -ne 0) { throw 'Restore copy failed' }
 docker exec $restore pg_restore -U meterly -d meterly --exit-on-error /tmp/meterly-backup.dump
 if ($LASTEXITCODE -ne 0) { throw 'Restore failed' }
 ```
 
-Compare the same five tables in the source and restored databases. Use this count and checksum query once per table, with writes still paused.
+With writes paused, compare row counts and checksums for all five tables.
 
 ```powershell
 foreach ($table in 'workspaces','customers','meters','quotas','usage_events') {
@@ -128,16 +131,16 @@ foreach ($table in 'workspaces','customers','meters','quotas','usage_events') {
 }
 ```
 
-The two lines for each table must match. In a rehearsal, remove the temporary restore container after verification with `docker stop $restore`. During an actual recovery, only switch the service to the verified restored database after confirming the image and schema are compatible. Keep the original backup and volume until readiness and smoke pass.
+The two lines for each table must match. After a test restore, run `docker stop $restore`. For a real recovery, check that the application supports the restored schema before switching databases. Keep the original backup and volume until readiness and smoke pass.
 
-The [CP4 recovery result](../quality/evidence/operations/data-01.json) confirms matching counts and checksums and a restore time of 2.782 seconds. The [recovery check script](../../scripts/cp4_checks.py) performs the same procedure on disposable databases.
+The [recovery script](../../scripts/cp4_checks.py) runs this check on disposable databases.
 
 ## Rollback
 
-1. Record the running image, database revision and usage/quota values for a known test customer. Save a backup.
-2. If the new deploy fails or a regression is found, record its failed status. Read the previous image digest from the deployment report.
-3. Verify the previous image supports the current database schema. The tested CP3 build uses migration `0001_initial`. For compatible schemas, select the previous digest in the deployment workflow.
+1. Record the running image, database revision and the usage and quota for a test customer. Save a backup.
+2. If the new version fails a check, save the deployment report and copy the previous image reference.
+3. Compare the database revision with the migrations in the previous image. Both tested candidates use revision `0001`. If the schema is compatible, run the deployment workflow with the previous image reference.
 4. Check the running digest, readiness, full smoke and the saved customer's usage and quota. Save the rollback run artifact. Deploy the selected candidate again and repeat the checks.
-5. For incompatible schemas, recover the pre-change snapshot into a fresh volume using the restore procedure. Record the time range of writes lost after that snapshot before putting the service back into use.
+5. If the schemas differ, restore the pre-change snapshot into a fresh database first. Record which writes occurred after the snapshot and would be lost.
 
-The release status and available deployment evidence are in the [quality report](../quality/report.md#release-acceptance-status).
+The [rollback protocol](../acceptance/psi.md#rollback-baseline) shows the two image changes and the quota responses.

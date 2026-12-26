@@ -1,17 +1,12 @@
-# Meterly — API Contract and Examples
+# Meterly API guide
 
-**Owner:** Valentina Domozhakova · **Version:** CP4
+Valentina Domozhakova · CP4 · [OpenAPI 3.1](../../api/openapi.yaml)
 
-The [OpenAPI 3.1 contract](../../api/openapi.yaml) describes the endpoints and response formats.
-Follow the [README](../../README.md#run-locally) to start the service and load demo data.
+Start the service and seed the demo workspaces using the [README](../../README.md#run-locally). In [Swagger UI](http://127.0.0.1:8000/docs), choose **Authorize** and paste the value of `workspace_a` from `.local/demo-keys.json`. The PowerShell examples below read the same key directly.
 
-## 1. Common rules
+## Requests
 
-The local base URL is `http://127.0.0.1:8000`. Send `X-API-Key` with `/v1` requests and use JSON for writes. `GET /health` and `GET /ready` are public. Every response has `X-Request-ID`. Errors also include `error`, `message` and `request_id` in the body. An ID outside the caller's workspace returns the same `404` as an unknown ID. Shared IDs resolve to the caller's own records.
-
-Local IDs are case-sensitive and have 1–128 characters. Start with an ASCII letter or digit. The rest can also contain dots, underscores or hyphens. Meter units follow the same rule with a 64-character limit. JSON request bodies are limited to 16 KiB. Extra fields and non-integer quantities or limits return `422`.
-
-Timestamps require a timezone offset or `Z` and can include up to six fractional digits. New events must fall in the server's current UTC month and can be at most 60 seconds ahead. Identical accepted events can be retried after month end. `month=YYYY-MM` accepts the current and earlier UTC months in years 0001–9998. The report includes the first instant of the month and excludes the first instant of the next month. It returns the full breakdown without pagination.
+Use `X-API-Key` for all `/v1` requests. The key selects the workspace. `/health` and `/ready` are public. Each response includes an `X-Request-ID` header. Error bodies contain `error`, `message` and `request_id`.
 
 | Operation | Method and path | Story |
 |---|---|---|
@@ -19,83 +14,78 @@ Timestamps require a timezone offset or `Z` and can include up to six fractional
 | Register or read a meter | `POST /v1/meters` and `GET /v1/meters/{meter_code}` | US-001 |
 | Record or retry an event | `POST /v1/events` | US-002/003 |
 | Read monthly usage | `GET /v1/usage` with `customer_id`, `meter_code` and `month` | US-004 |
-| Set or read a quota | `PUT` or `GET /v1/quotas/{customer_id}/{meter_code}` | US-005 |
+| Set or read a quota | `PUT` or `GET` on `/v1/quotas/{customer_id}/{meter_code}` | US-005 |
 | Check quota status | `GET /v1/quotas/{customer_id}/{meter_code}/status` | US-006 |
 | Check liveness or readiness | `GET /health` and `GET /ready` | Operations |
 
-## 2. Record an event and check usage
+Use JSON for writes. Bodies can be up to 16 KiB. The API rejects extra fields. IDs are case-sensitive and have 1–128 characters. Start with an ASCII letter or digit. The remaining characters can also include dots, underscores and hyphens. Meter units follow the same rule with a 64-character limit.
 
-Seed a workspace with `c1` and `requests` (unit `request`). Use a local API key, a fresh event ID and a current UTC timestamp. The following example describes November 2026. The smoke script generates the time and IDs for the current run.
+## Record an event and retry it
 
-`POST /v1/events`
+The seed creates customer `c1` and meter `requests`. This example generates a fresh ID and a UTC timestamp once, then sends the same JSON twice.
 
-```json
-{"event_id":"e1","customer_id":"c1","meter_code":"requests","quantity":5,"timestamp":"2026-11-30T09:00:00Z"}
+```powershell
+$base = 'http://127.0.0.1:8000/v1'
+$headers = @{'X-API-Key' = (Get-Content .local/demo-keys.json -Raw | ConvertFrom-Json).workspace_a}
+$event = @{
+    event_id = [guid]::NewGuid().ToString()
+    customer_id = 'c1'
+    meter_code = 'requests'
+    quantity = 5
+    timestamp = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fff'Z'")
+}
+$body = $event | ConvertTo-Json
+Invoke-RestMethod "$base/events" -Method Post -Headers $headers -ContentType 'application/json' -Body $body
+Invoke-RestMethod "$base/events" -Method Post -Headers $headers -ContentType 'application/json' -Body $body
 ```
 
-New event: `201 Created` → `{"event_id":"e1","status":"accepted","quantity":5}`.
+The first request returns 201 with `status=accepted`. The second returns 200 with `status=already_accepted`. Both responses show the same `event_id` and `quantity=5`. Sending a different quantity with that ID returns `409 event_id_conflict`.
 
-Identical retry: `200 OK` → `{"event_id":"e1","status":"already_accepted","quantity":5}`. The total does not change.
+Use an integer quantity from 1 to 1,000,000,000. Timestamps need `Z` or a UTC offset and allow up to six fractional digits. New events must fall in the current UTC month and can be at most 60 seconds ahead of server time. An identical retry still works after month end.
 
-Same ID with `quantity=9`: `409 Conflict` →
+## Read monthly usage
 
-```json
-{"error":"event_id_conflict","message":"Event ID already exists with different canonical payload.","request_id":"123e4567-e89b-12d3-a456-426614174000"}
+```powershell
+$month = $event.timestamp.Substring(0, 7)
+$report = Invoke-RestMethod "$base/usage?customer_id=c1&meter_code=requests&month=$month" -Headers $headers
+$report.used
+$report.events
 ```
 
-`GET /v1/usage?customer_id=c1&meter_code=requests&month=2026-11` returns (assuming this is the only matching event):
+On a fresh database, `used` is 5 and the list contains one event. Each entry has an ID, quantity and timestamp. The sum of all quantities equals `used`. Running the example again adds another 5 units with a new ID.
 
-```json
-{"customer_id":"c1","meter_code":"requests","month":"2026-11","period_start":"2026-11-01T00:00:00Z","period_end":"2026-12-01T00:00:00Z","used":5,"events":[{"event_id":"e1","quantity":5,"timestamp":"2026-11-30T09:00:00Z"}]}
+Use `YYYY-MM` for the current or an earlier UTC month in years 0001–9998. The report includes `period_start` and excludes `period_end`. It returns all matching events in one response.
+
+## Register a customer and a meter
+
+Use fresh IDs. Send `{"customer_id":"new-client"}` to `POST /v1/customers` and `{"meter_code":"new-tasks","unit":"task"}` to `POST /v1/meters`. Both return 201 with the new record. Read them with `GET /v1/customers/new-client` and `GET /v1/meters/new-tasks`.
+
+## Set a quota and check the balance
+
+```powershell
+$quota = "$base/quotas/c1/requests"
+Invoke-RestMethod $quota -Method Put -Headers $headers -ContentType 'application/json' -Body '{"limit":10}'
+Invoke-RestMethod $quota -Headers $headers
+Invoke-RestMethod "$quota/status" -Headers $headers
 ```
 
-## 3. Register customers and meters
+The write and read return 200 with the customer, meter and limit. A new `PUT` replaces the old limit. Use an integer from 0 to 9,007,199,254,740,991.
 
-In a seeded demo workspace, use fresh identifiers. `POST /v1/customers` with
-`{"customer_id":"new-client"}` and `POST /v1/meters` with
-`{"meter_code":"new-tasks","unit":"task"}` each return 201 and the created record. Retrieve
-them with `GET /v1/customers/new-client` and `GET /v1/meters/new-tasks`, or use them in an event.
-Duplicate creation returns 409. Reading an unknown or foreign-only ID returns 404.
+With just the 5-unit event, the status shows `configured`, `used=5`, `limit=10`, `remaining=5` and `reached=false`. At 10 or more units, `remaining` is 0 and `reached` is true. A zero limit is reached immediately. Meterly continues to accept events.
 
-### Monthly quota examples
+Without a quota, the direct read returns 404. The status request still returns 200 with `not_configured`, the current usage and the period. The `limit`, `remaining` and `reached` fields are null.
 
-`PUT /v1/quotas/c1/requests` with `{"limit":10}` returns 200 and `{"customer_id":"c1","meter_code":"requests","limit":10}`. A subsequent GET on the same path returns that policy; a missing policy returns 404.
-
-`GET /v1/quotas/c1/requests/status` returns 200:
-
-```json
-{"customer_id":"c1","meter_code":"requests","period_start":"2026-11-01T00:00:00Z","period_end":"2026-12-01T00:00:00Z","status":"configured","used":5,"limit":10,"remaining":5,"reached":false}
-```
-
-At `used=10` or above, `remaining=0` and `reached=true`. Zero limit is reached even at zero consumption. If a quota is missing, the response still includes usage and period, with `status="not_configured"` and `limit`, `remaining`, `reached` all null. Meterly never prevents the client from submitting additional usage.
-
-## 4. Errors and retry policy
+## Errors and retries
 
 | HTTP | Error code | Client action |
 |---|---|---|
-| 401 | `invalid_api_key` | Correct credentials; no blind retry |
-| 404 | `not_found` | Check local entity or configured policy |
-| 409 | `duplicate_customer`, `duplicate_meter`, `event_id_conflict` | Resolve conflict; never change an existing event ID's payload |
+| 401 | `invalid_api_key` | Check the workspace key |
+| 404 | `not_found` | Check the ID and workspace, or check whether a quota exists |
+| 409 | `duplicate_customer`, `duplicate_meter`, `event_id_conflict` | Check the existing record or compare the event payload with the original |
 | 413 | `payload_too_large` | Reduce input |
 | 415 | `unsupported_media_type` | Send JSON |
-| 422 | `validation_error`, `event_time_out_of_range` | Correct input; do not insert a new historical event |
-| 503 | `service_unavailable` | Retry with backoff and the same event ID/payload; a timed-out or uncertain commit may have succeeded |
-| 500 | `internal_error` | Investigate request ID; retry event only with the same ID and payload |
+| 422 | `validation_error`, `event_time_out_of_range` | Check the input fields and UTC timestamp |
+| 503 | `service_unavailable` | Retry with the same event ID and payload |
+| 500 | `internal_error` | Look up the request ID in the logs |
 
-A network timeout is not proof of a failed write. Use capped exponential backoff with jitter for transient errors; never generate a new ID for a retry. The server returns 201 only after committing the event. No strict delivery guarantee is made for events that are never successfully submitted.
-
-## 5. Runnable call collection
-
-After startup and provisioning, run from repository root (PowerShell example):
-
-```powershell
-$env:METERLY_API_KEY = '<your locally provisioned demo key>'
-python scripts/smoke_api.py --full
-Remove-Item Env:METERLY_API_KEY
-```
-
-The default call sequence checks liveness/readiness, an initial total, new event, replay, changed-payload
-conflict, invalid quantity and final total/breakdown. It uses a fresh event ID per run in the seeded
-workspace. For `--full`, the script registers a fresh customer and meter, checks the unconfigured
-state, sets a limit and verifies status below, at and above the limit. Run either mode in a demo
-workspace. The script uses only the Python standard library.
+A write may have succeeded even if the connection timed out. For a temporary failure, retry with the original ID and payload. Increase the delay between attempts up to a fixed maximum and add a small random delay to spread out retries.

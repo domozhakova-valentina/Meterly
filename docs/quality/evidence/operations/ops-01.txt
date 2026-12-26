@@ -1,0 +1,35 @@
+OPS-01 | 2026-12-26T21:50:12.9208166+08:00 | Clean clone of main at 84a6cd6c1dce7bce81202ab5993697d67f56ecbc
+Project: meterly-ops01-ff9d26d9. Separate image tag and loopback port 18021.
+Docker Compose version v5.5.1
+Python 3.12.10
+api running Up 6 seconds (healthy)
+db running Up 15 seconds (healthy)
+migrate exited Exited (0) 6 seconds ago
+Demo workspaces provisioned.
+GET /health: ok
+GET /ready: ready
+GET /health: 200
+GET /ready: 200
+POST /v1/customers: 201
+POST /v1/meters: 201
+GET /v1/customers/smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63: 200
+GET /v1/meters/smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63: 200
+GET /v1/usage?customer_id=smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63&meter_code=smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63&month=2026-12: 401
+GET /v1/usage?customer_id=smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63&meter_code=smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63&month=2026-12: 200
+POST /v1/events: 201
+POST /v1/events: 200
+POST /v1/events: 409
+POST /v1/events: 422
+GET /v1/usage?customer_id=smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63&meter_code=smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63&month=2026-12: 200
+GET /v1/quotas/smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63/smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63/status: 200
+PUT /v1/quotas/smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63/smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63: 200
+GET /v1/quotas/smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63/smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63: 200
+GET /v1/quotas/smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63/smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63/status: 200
+POST /v1/events: 201
+GET /v1/quotas/smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63/smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63/status: 200
+POST /v1/events: 201
+GET /v1/quotas/smoke-customer-0dd363b5f2fa4cea91a6473dd96c8c63/smoke-meter-0dd363b5f2fa4cea91a6473dd96c8c63/status: 200
+Smoke checks passed for the requested scenario.
+Full smoke elapsed: 0.6647037 s
+Git status: clean. OPS-01: PASS.
+Disposable project stopped and its volume removed.

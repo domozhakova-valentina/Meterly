@@ -1,28 +1,17 @@
-# Meterly — User Story Map
+# Meterly user story map
 
-**Owner:** Valentina Domozhakova  
-**Version:** CP4. The original map is in `cp1`.<br>
-**Status:** Both MVP flows are implemented.<br>
-**Actors:** SaaS operator and integrating SaaS application
-
-## User journey and release slices
-
-The operator sets up metering and reviews results. The SaaS application submits events and reads quota status. Both use the workspace-scoped API.
+Valentina Domozhakova · CP4 · [Visual map](usm.svg)
 
 | Release slice | 1. Configure — operator | 2. Record — SaaS application | 3. Inspect — operator / application | 4. Decide — SaaS application |
 |---|---|---|---|---|
-| **MVP (Must-have)** | **US-001:** Register customer and meter; **US-005:** Set monthly quota | **US-002:** Submit event; **US-003:** Retry safely without double-counting | **US-004:** Retrieve monthly usage and accepted-event breakdown | **US-006:** Get quota status and apply a decision in the host application |
-| **Next release (not part of MVP)** | Bulk import; quota change history | Batch ingestion; late-event corrections | Trends and usage exports | Threshold alerts; webhooks |
-| **Outside Meterly's scope** | Subscription and price-plan management | Payment transactions | Invoice generation and financial reconciliation | Automatically blocking requests in the host application |
-
-The first row is the agreed MVP. [Visual story map](usm.svg)
+| **MVP (Must-have)** | **US-001** Register customer and meter<br>**US-005** Set monthly quota | **US-002** Submit event<br>**US-003** Retry without double-counting | **US-004** Read the monthly total and the events behind it | **US-006** Check the remaining allowance and decide whether to proceed |
+| **Next release** | Bulk import and quota change history | Batch ingestion and late-event corrections | Usage trends and downloadable reports | Threshold alerts and webhooks |
+| **Outside Meterly's scope** | Subscriptions and pricing plans | Payment transactions | Invoice generation and financial reconciliation | Automatically blocking requests in the host application |
 
 ## Two end-to-end scenarios
 
-**Scenario A — Reliable usage accounting:** The operator registers a customer and meter (**US-001**) → the application submits an event (**US-002**) → it repeats the same event after a simulated timeout (**US-003**) → the operator retrieves the total and confirms that the event was counted only once (**US-004**).
+**Usage.** The operator registers a customer and meter (US-001). The application sends an event (US-002) and repeats it after a timeout (US-003). The operator checks the monthly report and finds one entry for the event (US-004).
 
-**Scenario B — Quota status:** The operator configures a monthly limit (**US-005**) → the application records usage (**US-002**) → it queries the remaining allowance (**US-006**) → the host application decides whether to proceed. Meterly reports the status; it does not reserve usage or block the request itself.
+**Quota.** The operator sets a limit (US-005). The application records usage (US-002) and checks how much remains (US-006). It then decides whether to accept another job.
 
-## Requirements reference
-
-See the [stories and acceptance criteria](stories.md), [test mapping](traceability.md) and [backlog](backlog.md). The Markdown table is the editable source for the SVG.
+The table is the editable source for the diagram. See the [user stories](stories.md) and [backlog](backlog.md).
