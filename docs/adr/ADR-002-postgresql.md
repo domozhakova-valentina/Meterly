@@ -1,23 +1,27 @@
-# ADR-002 — PostgreSQL as the source of truth
+# ADR-002 — Storing usage events in PostgreSQL
 
-**Status:** Implemented · **Decision date:** 2026-12-01 · **Owner:** Valentina Domozhakova
+Valentina Domozhakova · 1 December 2026 · Implemented in CP4
 
-## Context and drivers
+## Why store events
 
-Meterly must prevent double counting during concurrent retries, retain the events behind totals, and isolate customer data. Quotas are related to customers and meters (R-01–07; BR-001/002/003; NFR-001/002/003/004).
+A customer can ask why their report shows 12 jobs. A counter alone cannot answer that question. I also needed to handle two requests arriving at the same time with the same ID.
+
+R-01–07 · BR-001/002/003 · NFR-001/002/003/004
 
 ## Alternatives
 
 | Option | Benefits | Trade-offs |
 |---|---|---|
-| PostgreSQL event ledger | Composite keys, transactional uniqueness, relational integrity, SQL aggregation | Raw-event reads and storage grow with traffic |
+| PostgreSQL events | The database enforces unique IDs and checks references | Reports take longer as the event list grows |
 | Document database (MongoDB) | Flexible schema, unique indexes and transaction support | Related entity constraints and consistency checks require more application logic |
-| Redis counters as primary store | Fast increments and simple reads | Durable event history, deduplication and recovery need additional design; counter alone cannot explain totals |
+| Redis counters as primary store | Fast increments and simple reads | Needs separate event history and retry handling |
 
 ## Decision
 
-Persist immutable accepted events in PostgreSQL with `(workspace_id, event_id)` as primary key, use composite FKs and scoped queries, and compute totals on demand. Do not maintain a second materialized counter in MVP. Use SQLAlchemy and Alembic. Use transactional insert-on-conflict and canonical payload comparison. See [D-04](../architecture/diagrams/D-04-erd.svg) and [data model](../architecture/architecture.md#4-database-design).
+I chose PostgreSQL. Each accepted event has a primary key made up of `workspace_id` and `event_id`. When two inserts compete for the same key, only one succeeds. The service compares the other request with the stored event to tell a retry from a conflict.
 
-## Consequences
+The [data model](../architecture/architecture.md#4-database-design) uses composite foreign keys to keep customers and meters in the correct workspace. SQLAlchemy handles queries and Alembic manages migrations. See [D-04](../architecture/diagrams/D-04-erd.svg).
 
-The saved events explain every total. The primary key stops retries from adding duplicate rows. Storage and breakdown size grow with traffic. The [load results](../quality/report.md#performance-and-resources) meet the targets without caching totals.
+## Trade-off
+
+Meterly calculates the total from the events it returns. This keeps the total and the list in sync. The cost is more storage and longer reports as traffic grows. The [load test](../quality/report.md#performance-and-resources) met the targets without a separate counter.

@@ -1,11 +1,15 @@
-Describe the concrete behavior change and link the affected US/NFR/backlog IDs.
+## What changed
 
-Validation: exact commands, environment and results; identify checks not executed.
+Describe the change in behavior and link the relevant story, requirement or backlog item.
 
-Individual self-review:
+## How I checked it
 
-- [ ] Scope and implementation status agree with requirements, contract and diagrams.
-- [ ] Transactions, tenant boundaries, validation and failure paths reviewed.
-- [ ] No keys, credentials, sensitive request data or local runtime files are tracked.
-- [ ] Required checks pass; missing evidence is explicitly marked pending.
-- [ ] AI-assisted code was reviewed and can be explained by the project owner.
+List the commands, environment and results. Include any checks you skipped and why.
+
+## Self-review
+
+- [ ] The requirements, API contract and diagrams match the change.
+- [ ] I checked validation, workspace access, transactions and error handling.
+- [ ] I checked the diff for credentials, private data and local files.
+- [ ] I reviewed any third-party or generated code, identified its source and checked applicable licenses.
+- [ ] I can explain the implementation and the test results.

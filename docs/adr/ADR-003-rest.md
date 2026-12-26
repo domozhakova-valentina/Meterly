@@ -1,23 +1,27 @@
 # ADR-003 — Synchronous REST API
 
-**Status:** Implemented · **Decision date:** 2026-12-01 · **Owner:** Valentina Domozhakova
+Valentina Domozhakova · 1 December 2026 · Implemented in CP4
 
-## Context and drivers
+## Why a synchronous API
 
-Integrators need an understandable contract and an immediate outcome for event recording and quota reads. An accepted event must already be durable, and clients must recover from uncertain outcomes (BR-003/004; US-002–006; NFR-001/002/005/006).
+The application needs to know whether Meterly saved an event before it checks the customer's remaining allowance. I wanted a developer to be able to try both requests in a browser.
+
+BR-003/004 · US-002–006 · NFR-001/002/005/006
 
 ## Alternatives
 
 | Option | Benefits | Trade-offs |
 |---|---|---|
-| REST / JSON, synchronous | Widely accessible clients, simple OpenAPI/Swagger demo, immediate result | Request latency includes database work |
-| Synchronous gRPC | Typed schema, efficient binary protocol | Client tooling and browser/demo integration require more setup |
-| Asynchronous ingestion through a broker | Buffers bursts, decouples producers and consumers | Delayed counting and acknowledgment semantics, retry/reconciliation and extra operations |
+| REST / JSON, synchronous | A developer can use Swagger or any HTTP client | Request latency includes database work |
+| Synchronous gRPC | Typed schema, efficient binary protocol | Trying a request in a browser takes extra setup |
+| Asynchronous ingestion through a broker | A queue absorbs traffic spikes | A separate service must process events and report their status |
 
 ## Decision
 
-Use versioned REST `/v1` with workspace API keys and synchronous database transactions. Acknowledge new events only after commit; identical retries return an explicit successful replay, changed payloads return 409. Use the same event ID on retryable failures. Quota checks are advisory snapshots. No broker or external billing integration is needed. See [D-05](../architecture/diagrams/D-05-ingest.svg), [D-06](../architecture/diagrams/D-06-conflict.svg) and [OpenAPI](../../api/openapi.yaml).
+I chose REST with JSON under `/v1` and one API key per workspace. The server returns 201 after PostgreSQL commits the event. An identical retry returns 200, while a changed payload returns 409. The client can use the same ID after a timeout.
 
-## Consequences
+The [OpenAPI contract](../../api/openapi.yaml) describes each response. [D-05](../architecture/diagrams/D-05-ingest.svg) shows a successful write and [D-06](../architecture/diagrams/D-06-conflict.svg) shows a conflict.
 
-The API is easy to call and test using standard HTTP tooling. Database outages affect availability. A client retries an uncertain write with the same event ID and payload. Adding asynchronous event ingestion would require a different contract for acceptance and processing status.
+## Trade-off
+
+The client waits for the database. During an outage, the API returns 503. A queue could absorb bursts, but then the client would need a separate way to check when an event had been counted.

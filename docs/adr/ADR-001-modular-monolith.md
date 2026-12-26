@@ -1,23 +1,25 @@
 # ADR-001 — Modular monolith
 
-**Status:** Implemented · **Decision date:** 2026-12-01 · **Owner:** Valentina Domozhakova
+Valentina Domozhakova · 1 December 2026 · Implemented in CP4
 
-## Context and drivers
+## Why one application
 
-Meterly has six MVP stories and one developer. Event ingestion depends on customer/meter setup, and quota status depends on usage. The key priorities are correct counting, tenant isolation, reproducible deployment and testability (US-001–006; NFR-002/003/006/008/009).
+I needed to implement six stories on my own. Recording an event depends on the registry, and checking a quota depends on usage. I wanted to test each part separately and run the whole service with one command.
+
+US-001–006 · NFR-002/003/006/008/009
 
 ## Alternatives
 
 | Option | Benefits | Trade-offs |
 |---|---|---|
-| Unstructured monolith | Fast initial implementation | Business rules can become duplicated across handlers; harder to test independently |
-| Modular monolith | One deployment and database, explicit module boundaries | Modules share a process and cannot scale independently |
-| Microservices | Independent deployments and scaling | Network failures, cross-service consistency, more containers and operational overhead |
+| Single set of handlers | Quick to build | Handlers can repeat the same rules and are harder to test in isolation |
+| Modular monolith | One deployment with separate modules | The modules scale together |
+| Microservices | Independent deployments and scaling | More services to deploy and more ways for a request to fail |
 
 ## Decision
 
-Use one FastAPI application organized around Registry, Metering and Quotas, with shared authentication and persistence infrastructure. Modules expose application services; HTTP handlers delegate business rules. Use one PostgreSQL database. See [D-02](../architecture/diagrams/D-02-containers.svg).
+I chose one FastAPI application and one PostgreSQL database. The registry, metering and quota modules each have their own service functions. The HTTP handlers call those functions and share authentication and database access. See [D-02](../architecture/diagrams/D-02-containers.svg).
 
-## Consequences
+## Trade-off
 
-One deployable image makes local setup and CI easier. A process failure affects all modules, and they scale together. The measured load fits within the current container limits.
+One image keeps local setup and CI simple. A process failure affects all three modules, and they scale together. The [load test](../quality/report.md#performance-and-resources) stayed within the container limits.

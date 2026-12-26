@@ -1,165 +1,81 @@
-# Meterly — MVP User Stories
+# Meterly user stories
 
-**Owner:** Valentina Domozhakova  
-**Version:** CP4. The original stories are in `cp1`.
-**Status:** US-001–006 implemented. See traceability for verification evidence.
+Valentina Domozhakova · CP4 · All six stories are implemented and required for the [MVP](usm.md).
 
-## Shared terminology and Definition of Done
+A workspace belongs to one SaaS team. Its API key identifies the team for every request. A customer is a user of that team's product. A meter names what the team counts, such as requests or jobs. The operator and the application use the same workspace permissions.
 
-- **Workspace:** the SaaS organization using Meterly. Workspace API credentials are provisioned for the MVP; self-service sign-up is excluded.
-- **Customer:** the SaaS application's end customer; its identifier is unique within a workspace.
-- **Meter:** a named, workspace-scoped unit of consumption, such as `requests` or `jobs`.
-- **Usage event:** a record containing `event_id`, customer, meter, UTC timestamp and positive integer `quantity`.
-- **Reporting period:** a UTC calendar month: `[first day 00:00 UTC, first day of next month 00:00 UTC)`.
-- **Access:** the API uses workspace-scoped credentials. "Operator" and "integrating application" describe user activities, not separate permission roles in the MVP.
+A story is complete when its acceptance criteria, including error and access cases, pass. The [test mapping](traceability.md) links each story to the code and API operations. The [acceptance protocol](../acceptance/psi.md) records the results.
 
-All six stories are required for the MVP. A story is done when its acceptance criteria pass and the relevant error and access cases have evidence. See the [test mapping](traceability.md) and the [acceptance procedure](../acceptance/psi.md).
+## US-001 — Register customers and meters
 
-## US-001 — Set up the metering context
+As a SaaS operator, I want to register customers and meters so I can tell whose usage each event records.
 
-**Actor:** SaaS operator  
-**Business requirements:** BR-001, BR-003, BR-004  
-**NFR:** NFR-003, NFR-004, NFR-006  
-**Business rules:** R-01, R-06
+I start with a workspace key. I create a customer and a meter, then read both records before sending the first event. Each ID belongs to my workspace and the meter keeps its original unit.
 
-**Story:** As a SaaS operator, I want to register customers and meters in my workspace so that usage can be attributed correctly.
+- **AC-001** Given a workspace A with no customer `c1` or meter `requests`, when I create customer `c1` and meter `requests` with unit `request`, then both requests return 201. Reading either record returns 200 and the values I sent.
+- **AC-002** Given `requests` already exists in A, when I register it again, then I get 409 and the original meter stays in place.
+- **AC-003** Given a customer exists only in A, when I look it up with B's key, then I get 404. If B registers the same ID, its key retrieves B's own record.
 
-- **Trigger / preconditions:** A SaaS team starts integrating Meterly; its workspace credentials have already been provisioned.
-- **Main flow:** Authenticate → register a meter with a unique code and unit → register a customer with a workspace-unique identifier → retrieve the created records.
-- **Errors / constraints:** Reject invalid or duplicate identifiers and attempts to access another workspace; do not expose foreign records.
-- **Postcondition / result:** The workspace contains persistent customer and meter records that can be referenced by future events.
-
-**Acceptance criteria**
-
-- **AC-001:** Given valid credentials for workspace A, when the operator creates customer `c1` and meter `requests`, then both are retrievable in A with the submitted identifiers and meter unit.
-- **AC-002:** Given meter `requests` already exists in A, when it is created again in A, then the API returns a documented conflict and creates no duplicate record.
-- **AC-003:** Given credentials for workspace B and a customer ID existing only in A, when B requests or attempts to modify that customer, then a 404 is returned without exposing or changing A's data. Overlapping local IDs resolve to B's own record.
-
-**Test data:** Workspaces A/B; customer `c1`; meter `requests`; repeated meter code.  
-**Backlog and checks** · B-001, B-002 · AT-001, AT-002
+BR-001/003/004 · R-01/06 · NFR-003/004/006 · B-001/002 · AT-001/002
 
 ## US-002 — Record a usage event
 
-**Actor:** Integrating SaaS application  
-**Business requirements:** BR-001, BR-004  
-**NFR:** NFR-001, NFR-002, NFR-003, NFR-005  
-**Business rules:** R-01, R-03, R-04, R-05
+As a developer, I want to send an event when a customer uses the service so that the monthly report includes that activity.
 
-**Story:** As an integrating developer, I want to submit usage events so that Meterly records how much of a service each customer has consumed.
+The customer and meter must exist in my workspace. I send an event ID, the two identifiers, a timestamp and a positive integer quantity. The API stores the event before acknowledging it.
 
-- **Trigger / preconditions:** A metered action occurs; the authenticated workspace, customer and meter exist, and the event timestamp is permitted.
-- **Main flow:** Submit event → validate IDs, timestamp and quantity → persist the accepted event → acknowledge its identifier and outcome.
-- **Errors / constraints:** Reject unknown/foreign entities, non-positive quantities and out-of-period timestamps without modifying usage totals.
-- **Postcondition / result:** A valid event contributes its quantity once to the appropriate customer's meter and UTC month.
+- **AC-004** Given zero usage for `c1` and `requests` this month, when I send `e1` with quantity 3, then I get 201 and the monthly total is 3.
+- **AC-005** Given a quantity of 0 or −1, when I submit the event, then I get 422 and the total stays the same.
+- **AC-006** Given a customer or meter exists only in A, when I send an event for it with B's key, then I get 404 and neither workspace records the event.
+- **AC-007** Given a new event ID, when its UTC timestamp falls outside the current month or more than 60 seconds ahead of server time, then I get 422 and usage stays the same. The 60-second allowance ends at the month boundary.
 
-**Acceptance criteria**
+BR-001/004 · R-01/03/04/05 · NFR-001/002/003/005 · B-003/004 · AT-003/004
 
-- **AC-004:** Given customer `c1`, meter `requests`, and zero usage for the current UTC month, when event `e1` with `quantity=3` is submitted, then the event is accepted and the monthly total becomes `3`.
-- **AC-005:** Given an event with `quantity=0` or `-1`, when it is submitted, then a validation error is returned and the total does not change.
-- **AC-006:** Given credentials for workspace B and an entity ID existing only in A, when B submits usage for that entity, then a 404 is returned and no event is recorded in either workspace. An overlapping local ID refers to B's entity.
-- **AC-007:** Given a new event ID, when its normalized timestamp is outside the current UTC month or more than 60 seconds ahead of captured server time, then it is rejected and usage is unchanged. The allowance cannot cross a month boundary. An identical already accepted ID remains replayable after month end.
+## US-003 — Retry an event safely
 
-**Test data:** `e1`, quantities 3/0/-1, foreign customer/meter, previous-month timestamp.  
-**Backlog and checks** · B-003, B-004 · AT-003, AT-004
+As a developer, I want to retry a request after a timeout so that a lost response cannot double a customer's usage.
 
-## US-003 — Retry without double-counting
+I reuse the event ID and the original payload. Meterly compares the customer, meter, quantity and UTC timestamp within my workspace. I can retry an accepted event even after the month ends.
 
-**Actor:** Integrating SaaS application  
-**Business requirement:** BR-001  
-**NFR:** NFR-002, NFR-005  
-**Business rules:** R-01, R-02
+- **AC-008** Given the API accepted `e1` for 3 units, when I submit it five more times with the same data, then each retry returns 200 and the report shows one event for 3 units.
+- **AC-009** Given an accepted event `e1` for 3 units, when I send `e1` with quantity 4, then I get 409 and the total stays at 3.
+- **AC-010** Given a fresh ID, when two identical requests arrive together, then one returns 201 and the other returns 200. The total increases once.
 
-**Story:** As an integrating developer, I want to retry event submissions safely so that a lost response or network retry never inflates customer usage.
+BR-001 · R-01/02 · NFR-002/005 · B-005 · AT-005/006
 
-- **Trigger / preconditions:** An event is sent again after the original request may already have succeeded.
-- **Main flow:** Send the same workspace/event ID/payload → return an already-accepted outcome → keep a single counted event.
-- **Errors / constraints:** The same event ID with a different payload is a conflict. The same ID in another workspace is independent.
-- **Postcondition / result:** Each workspace/event ID contributes at most once, including under concurrent requests.
+## US-004 — Read monthly usage
 
-**Acceptance criteria**
+As a SaaS operator, I want to see the events behind a monthly total so I can explain it to a customer.
 
-- **AC-008:** Given `e1` with quantity `3` has been accepted, when the identical event is submitted five more times, then the total remains `3` and only one canonical event exists.
-- **AC-009:** Given accepted event `e1` with quantity `3`, when `e1` is resent with quantity `4`, then a conflict response is returned and the total remains `3`.
-- **AC-010:** Given two concurrent requests with the same workspace/event ID and payload, when both finish, then no more than one new event is stored and the total increases only once.
+I select a customer, meter and UTC month in my workspace. The report lists the accepted events in time order and gives their sum. I can also look up an earlier month.
 
-**Test data:** Identical retry, changed-payload retry and concurrent same-ID requests.  
-**Backlog and checks** · B-005 · AT-005, AT-006.
+- **AC-011** Given two events for 3 and 2 units and a retry of the first, when I read usage, then `used` is 5 and the report lists two events.
+- **AC-012** Given events across several customers, meters and months, when I request one pair and month, then only matching events count. An empty month returns 0 and an empty list.
+- **AC-013** Given a pair exists only in A, when I request its usage with B's key, then I get 404. For shared IDs, B sees only its own events and total.
 
-## US-004 — Inspect usage and its breakdown
+BR-001/002/004 · R-01/02/03/04 · NFR-001/003/004/007 · B-006 · AT-007/008
 
-**Actor:** SaaS operator or authorized integrating application  
-**Business requirements:** BR-001, BR-002, BR-004  
-**NFR:** NFR-001, NFR-003, NFR-004, NFR-007  
-**Business rules:** R-01, R-02, R-03, R-04
+## US-005 — Set a monthly limit
 
-**Story:** As a SaaS operator, I want to retrieve monthly usage and the events behind it so that I can explain the total to a customer.
+As a SaaS operator, I want to set a customer's allowance so the application can compare usage with the customer's plan.
 
-- **Trigger / preconditions:** The operator reviews consumption or the application needs a usage total; access is authorized.
-- **Main flow:** Select customer, meter and UTC month → retrieve the counted total and accepted-event contributions → reconcile their quantities.
-- **Errors / constraints:** Empty periods return zero; unrelated customers/meters/months are excluded; foreign-workspace data is not disclosed.
-- **Postcondition / result:** The caller sees an explainable, read-only usage result.
+I choose an existing customer and meter in my workspace and send a non-negative integer limit. A change takes effect immediately and replaces the previous limit.
 
-**Acceptance criteria**
+- **AC-014** Given `c1` and `requests`, when I set the limit to 10, then the API returns 200 and the next read shows 10.
+- **AC-015** Given a limit of 10, when I change it to 20, then the status shows 20 and the pair has one active quota.
+- **AC-016** Given a limit of 10 for a customer in A, when I try −1 or 1.5, then I get 422. When I try to change the limit with B's key and the customer exists only in A, I get 404. The limit stays at 10.
 
-- **AC-011:** Given events with quantities `3` and `2` plus a retry of the first event, when usage is queried, then `used=5` and the breakdown lists exactly two unique accepted contributions.
-- **AC-012:** Given usage recorded for multiple customers, meters or UTC months, when one customer/meter/month is queried, then only matching events contribute; a period with no matching events returns `used=0`.
-- **AC-013:** Given credentials for B, when its caller queries an ID existing only in A, then a 404 discloses no A data. Overlapping customer/meter IDs return only B's usage and breakdown.
-
-**Test data:** Two unique events, one retry, second customer/meter, and controlled month-boundary fixture.  
-**Backlog and checks** · B-006 · AT-007, AT-008
-
-## US-005 — Configure a monthly quota
-
-**Actor:** SaaS operator  
-**Business requirement:** BR-003  
-**NFR:** NFR-003, NFR-006  
-**Business rules:** R-01, R-07
-
-**Story:** As a SaaS operator, I want to set or change a customer's monthly usage limit so that the application can evaluate usage against that limit.
-
-- **Trigger / preconditions:** A plan allowance is assigned or updated for an existing customer and meter within an authorized workspace.
-- **Main flow:** Submit a non-negative integer limit → validate the customer/meter → store one active quota → retrieve the current setting.
-- **Errors / constraints:** Reject negative, non-integer or foreign-workspace values. Updates replace the active limit immediately; quota-change history is outside the MVP.
-- **Postcondition / result:** One active quota exists for each workspace/customer/meter combination.
-
-**Acceptance criteria**
-
-- **AC-014:** Given customer `c1` and meter `requests`, when the operator sets the monthly limit to `10`, then a subsequent read returns `10` for that pair.
-- **AC-015:** Given an existing limit `10`, when it is updated to `20`, then the next quota-status response uses `20` and no second active quota is created.
-- **AC-016:** Given a negative/non-integer limit or a foreign customer identifier, when quota configuration is attempted, then the request is rejected and any previous limit is unchanged.
-
-**Test data:** Limits 10/20/-1, non-integer input and foreign customer. Zero is valid and means no usage allowance.  
-**Backlog and checks** · B-007 · AT-009, AT-010
+BR-003 · R-01/07 · NFR-003/006 · B-007 · AT-009/010
 
 ## US-006 — Check quota status
 
-**Actor:** Integrating SaaS application  
-**Business requirements:** BR-003, BR-004  
-**NFR:** NFR-001, NFR-003, NFR-005, NFR-007  
-**Business rules:** R-01, R-04, R-07
+As a developer, I want to see how much of a customer's allowance remains so the application can decide whether to accept another job.
 
-**Story:** As an integrating developer, I want to retrieve a customer's quota status so that my application can decide how to handle the next operation.
+Before starting a job, I ask for the current month's status for a customer and meter in my workspace. The response includes the month boundaries and usage so far. A zero limit is reached even with zero usage. The application handles enforcement.
 
-- **Trigger / preconditions:** The application needs the status of a known customer and meter in an authorized workspace; a quota may or may not be configured.
-- **Main flow:** Read the current UTC month's usage and active limit → return `used`, `limit`, `remaining`, `reached` and period boundaries.
-- **Errors / constraints:** Missing quota returns `not_configured`, never an invented unlimited limit; unknown/foreign entities are rejected. The response is a snapshot, **not** an atomic reservation or enforcement action.
-- **Postcondition / result:** The application receives quota information without changing usage or blocking requests inside the SaaS product.
+- **AC-017** Given a limit of 10 and usage of 8, when I check status, then `remaining` is 2 and `reached` is false.
+- **AC-018** Given a limit of 10 and usage of 10, when I check status, then `remaining` is 0 and `reached` is true.
+- **AC-019** Given a limit of 10 and usage of 13, when I check status, then `used` is 13, `remaining` is 0 and `reached` is true.
+- **AC-020** Given a pair with usage and no limit, when I check status, then I get `not_configured` and the actual usage. The `limit`, `remaining` and `reached` fields are null.
 
-**Acceptance criteria**
-
-- **AC-017:** Given limit `10` and usage `8`, when status is requested, then `remaining=2` and `reached=false`.
-- **AC-018:** Given limit `10` and usage `10`, when status is requested, then `remaining=0` and `reached=true`.
-- **AC-019:** Given limit `10` and usage `13`, when status is requested, then `used=13`, `remaining=0` and `reached=true`.
-- **AC-020:** Given no configured limit, when status is requested, then `not_configured` is returned and no default limit is invented.
-
-**Test data:** Limit 10; used 8/10/13; missing quota. Also test the zero-limit case against R-07.  
-**Backlog and checks** · B-008 · AT-011, AT-012
-
-## Business requirement coverage
-
-| Business requirement | MVP stories / verification |
-|---|---|
-| **BR-001** — Trustworthy totals | US-001, US-002, US-003, US-004; AC-001–AC-013 |
-| **BR-002** — Explainable totals | US-004; AC-011–AC-013 |
-| **BR-003** — Consistent quota decisions | US-001, US-005, US-006; AC-014–AC-020 |
-| **BR-004** — Straightforward integration | US-001, US-002, US-004, US-006; timed sample integration in B-012 |
+BR-003/004 · R-01/04/07/08 · NFR-001/003/005/007 · B-008 · AT-011/012
