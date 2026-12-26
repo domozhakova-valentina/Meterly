@@ -10,7 +10,7 @@ Owner: Valentina Domozhakova.
 - Restored a PostgreSQL backup and compared row counts and checksums with the source database.
 - Updated the acceptance protocol, traceability, operating instructions and demo.
 
-The tested API version is `3e7d762ee232196fe0fda0509147343469144216`. Its image and the status of the release checks are recorded in the [quality report](docs/quality/report.md).
+The candidate `9295cf4` passed CI, readiness and the full smoke test on `meterly-test`. The load and recovery results cover the earlier image from `3e7d762`. See the [quality report](docs/quality/report.md).
 
 ### Known limitations and test warnings
 
