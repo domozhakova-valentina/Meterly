@@ -11,21 +11,25 @@ Individual coursework for the HSE Research and Development Seminar in Industrial
 | CP1 — Requirements | [cp1](https://github.com/domozhakova-valentina/Meterly/tree/cp1), `28dd973533e10420ae1407c3bf4f5642084d42e4` | [Product brief](docs/product/brief.md), [USM](docs/requirements/usm.md), [stories](docs/requirements/stories.md), [NFRs](docs/requirements/nfr.md), [backlog](docs/requirements/backlog.md) |
 | CP2 — Architecture and skeleton | `4151579d73a7a4531474b72a1e6af8cde31bdbef` | [Architecture](docs/architecture/architecture.md), [API](docs/api/api.md), [local test results](docs/quality/cp2-results.json), [JUnit](docs/quality/cp2-junit.xml). No CP2 tag is recorded. |
 | CP3 — MVP and quality | [cp3](https://github.com/domozhakova-valentina/Meterly/tree/cp3), `3e7d762ee232196fe0fda0509147343469144216` | Six MVP stories, [CI and published image](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552), [test deployment evidence](#delivery-record) |
-| CP4 — Release candidate | [Tested build](#delivery-record), `3e7d762ee232196fe0fda0509147343469144216` | [Quality report](docs/quality/report.md), [acceptance protocol](docs/acceptance/psi.md), [runbook](docs/operations/runbook.md), [demo](docs/defense/demo.md), [release notes](CHANGELOG.md) |
+| CP4 — Release candidate | [Deployed build](#delivery-record), `9295cf477d6d3ec5e9e97008a7e4553ed92a18cd` | [CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/50971427206), [deployment](https://github.com/domozhakova-valentina/Meterly-deploy/actions/runs/51943056174), [quality report](docs/quality/report.md), [acceptance protocol](docs/acceptance/psi.md), [runbook](docs/operations/runbook.md), [demo](docs/defense/demo.md), [release notes](CHANGELOG.md) |
 
-The CP4 row identifies the tested build. The [release acceptance record](docs/quality/report.md#release-acceptance-status) lists the delivery status.
+The [release acceptance record](docs/quality/report.md#release-acceptance-status) lists the checks for the candidate.
 
 ## Delivery record
 
-The image used for CP4 measurements is:
+The CP4 candidate passed CI and the deployment smoke test on `meterly-test`. The deployment log is in the private Meterly-deploy repository. [CI artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/50971427206/artifacts/17511446109) · [Deployment record](docs/quality/report.md#candidate-deployment)
+
+```text
+ghcr.io/domozhakova-valentina/meterly@sha256:70bd2a5558329f97369950e83c24d172eb814ca94a16ada3791e81cfc50d087e
+```
+
+The 22 December load and recovery tests used this earlier CP3 image:
 
 ```text
 ghcr.io/domozhakova-valentina/meterly@sha256:db918db825967f24d4f367ef60981631bda1ebd127d6097b20e377ab95ba2840
 ```
 
 It was published from `main` at the CP3 SHA above. [CI artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552/artifacts/16627904777) · [CP3 tag checks](https://github.com/domozhakova-valentina/Meterly/actions/runs/49004588268).
-
-The test deployment runs in the private [Meterly-deploy repository](https://github.com/domozhakova-valentina/Meterly-deploy). Its [first successful deployment and smoke test](https://github.com/domozhakova-valentina/Meterly-deploy/actions/runs/48998610696) used the earlier MVP image. The later deployment of the CP3 tag image also reported successful readiness and full smoke checks. The local CP4 measurements use the tagged CP3 image. See the [quality report](docs/quality/report.md) for dates, versions and release acceptance status.
 
 ## Run locally
 

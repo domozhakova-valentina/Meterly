@@ -1,6 +1,6 @@
 # CP4 quality report
 
-Owner: Valentina Domozhakova. Date: 22 December 2026. Version: CP4 verification record.
+Owner: Valentina Domozhakova. Date: 26 December 2026. Version: CP4 verification record.
 
 ## Version and test environment
 
@@ -57,7 +57,7 @@ Evidence: [summary](evidence/performance/results.json) and [k6 console output](e
 | NFR-005 Failure handling | Invalid requests return 4xx without changing data; outage returns a documented failure | Seven invalid inputs left usage and quota unchanged. During a DB outage health returned 200, readiness and usage returned 503. The original usage was available after recovery. [Invalid inputs](evidence/operations/rel-02-invalid.json), [outage](evidence/operations/rel-02-outage.json). CI also covered uncertain commits. | PASS |
 | NFR-006 Reproducibility | Independent startup from the documented configuration | Hosted Compose startup, migrations, seed and smoke passed. The fresh CP4 project passed the same operations. [Smoke log](evidence/operations/smoke.txt). Independent reviewer sign-off is absent. | PASS automated; independent check BLOCKED |
 | NFR-007 Observability | 100 of 100 requests have request ID, outcome and duration; no raw keys | All 100 request IDs matched structured logs. The sample had 50 HTTP 200 and 50 HTTP 401 responses. Durations were 1.158–19.458 ms; no demo key appeared in the container log. [OBS-01](evidence/operations/obs-01.json) | PASS |
-| NFR-008 Code quality | All tests pass, line coverage ≥70% application and ≥80% services, checks and scans pass | 85/85 local tests passed and both coverage thresholds were met. [Local test evidence](evidence/local-quality/junit.xml). The CP3 [hosted CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/49001987552) passed on 12 December. The [security update](#security-update) addresses the new 22 December findings. | PASS local checks; corrected image hosted verification absent |
+| NFR-008 Code quality | All tests pass, line coverage ≥70% application and ≥80% services, checks and scans pass | 85/85 local tests passed and both coverage thresholds were met. [Local test evidence](evidence/local-quality/junit.xml). The [candidate CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/50971427206) passed all quality gates after the [security update](#security-update). | PASS |
 | NFR-009 Resource budget | 2 vCPU/4 GiB, zero OOM | Containers used the stated limits, combined peaks 97% CPU and 209.43 MiB RAM, zero OOM. [RES-01](evidence/performance/results.json) | PASS on recorded setup |
 
 ## Automated quality checks
@@ -93,17 +93,28 @@ The patched image also passed migrations, repeated seeding, both smoke scenarios
 
 Evidence: [baseline Trivy report](evidence/security/baseline-scan.json.gz), [patched Trivy report](evidence/security/patched-scan.json.gz), [patched image smoke log](evidence/security/patched-smoke.txt). The [PR CI artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/50968548884/artifacts/17510075929) contains the original GitHub report. The CI log now prints the affected package, installed version, fixed version and CVE for any future image findings.
 
+## Candidate deployment
+
+The [candidate CI](https://github.com/domozhakova-valentina/Meterly/actions/runs/50971427206) built and published the image from `9295cf477d6d3ec5e9e97008a7e4553ed92a18cd` on 22 December. The [CI artifact](https://github.com/domozhakova-valentina/Meterly/actions/runs/50971427206/artifacts/17511446109) contains the test and scan reports.
+
+On 26 December 2026, the [deployment job](https://github.com/domozhakova-valentina/Meterly-deploy/actions/runs/51943056174) reported success on `meterly-test` at 19:46 HKT. The requested and running images matched. Readiness and the full HTTP smoke test passed.
+
+| Image | Digest |
+|---|---|
+| Requested and running | `sha256:70bd2a5558329f97369950e83c24d172eb814ca94a16ada3791e81cfc50d087e` |
+| Previous image reported by the job | `sha256:cf2778273ce0083cbfa5de03967e7a3fbb7db9e01389ca72147611817437587d` |
+
 ## Release acceptance status
 
 The [PSI](../acceptance/psi.md) records the functional acceptance results. The tested application passed the recorded functional, load and recovery checks. The release package itself has the following evidence status.
 
 | Check | Status |
 |---|---|
-| CI and security scans | CP3 CI passed on 12 December. CP4 branch and PR scans initially failed on 22 December. Corrected image passed local Trivy; the hosted rerun is unrecorded. |
+| CI, security scans and deployment of `9295cf4` | PASS. [Candidate delivery](#candidate-deployment) |
 | Independent startup and manual integration by reviewer | BLOCKED — reviewer record absent |
 | Confirmation of the 60-second clock allowance, recovery targets and Desktop benchmark environment | BLOCKED — supervisor record absent |
 | Daily backup history | BLOCKED — history absent |
-| Rollback to a previous image and redeployment | BLOCKED — rollback run record absent |
+| Rollback to a previous image and redeployment | [Initial quota and backup record](../acceptance/psi.md#rollback-baseline). No rollback run recorded. |
 | CI/CD for the final CP4 submission SHA | BLOCKED — CP4 submission SHA and pipeline record absent |
 
 The current record establishes the measured behavior of the tested image. A complete release acceptance decision requires the release records above.

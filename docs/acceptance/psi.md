@@ -1,6 +1,6 @@
 # CP4 acceptance test procedure and protocol (PSI)
 
-Owner: Valentina Domozhakova. Date: 22 December 2026. Version: CP4.
+Owner: Valentina Domozhakova. Date: 26 December 2026. Version: CP4.
 
 ## Test record
 
@@ -49,10 +49,24 @@ All cases below are covered by the passing local and hosted automated tests. The
 | OBS-01 | 100 matching request logs. [Log sample](../quality/evidence/operations/obs-01.json) | PASS |
 | QA-01 | 85 tests and both line coverage gates passed. [Quality report](../quality/report.md#automated-quality-checks) | PASS tested source |
 | OPS-01 | Automated startup passed. No independent reviewer record. | BLOCKED independent confirmation |
-| Rollback | No recorded deployment reversing the image version. | BLOCKED |
+| Candidate delivery | [CI and deployment](../quality/report.md#candidate-deployment) passed for `9295cf4`. | PASS for candidate |
+| Rollback | [Initial quota and backup](#rollback-baseline) recorded. No rollback run recorded. | BLOCKED |
 | Final CP4 delivery | CP4 submission SHA and hosted run absent. | BLOCKED |
 
 Business requirement BR-001 is covered by the accepted usage scenarios and BR-003 by the quota scenarios. The event report contains the breakdown needed for BR-002. Independent reconstruction of the total is unrecorded. The automated sample integration for BR-004 completed in 0.657 s after startup ([timed sample](../quality/evidence/operations/timed-sample.json)). Independent integration time is unrecorded.
+
+## Rollback baseline
+
+On 26 December 2026, Valentina Domozhakova checked the quota on `meterly-test` after the [deployment of 9295cf4](../quality/report.md#candidate-deployment). The status request used customer `rollback-cp4` and meter `jobs-cp4` for December 2026 UTC.
+
+| Field | Value before rollback |
+|---|---|
+| `used` | 8 |
+| `limit` | 10 |
+| `remaining` | 2 |
+| `reached` | false |
+
+The operator saved the response as `quota-before-rollback.json` and a local PostgreSQL dump as `before-rollback-20261226-201608.dump` (13,919 bytes). These values come from the operator's report. The dump stays outside Git. The separate restore test in DATA-01 used a different snapshot.
 
 ## Conclusion
 
